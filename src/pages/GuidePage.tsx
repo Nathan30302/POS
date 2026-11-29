@@ -16,6 +16,7 @@ import {
   type GuideChapter,
   type GuideDevice,
 } from '@/lib/operatorGuide'
+import { TilsyMark } from '@/components/TilsyMark'
 import { GUIDE_GLOSSARY } from '@/lib/guideGlossary'
 import {
   filterGuideChapters,
@@ -195,6 +196,7 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
     [chapters],
   )
   const audience = guideAudienceLabel(user)
+  const signedIn = Boolean(user)
 
   const [active, setActive] = useState(chapters[0]?.id || 'daily')
 
@@ -238,50 +240,85 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
           </Link>
           <p className="nx-eyebrow">Operator guide</p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            How to use Tilsy — daily guide
+            How to use Tilsy
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-base">
-            Written for someone who has never opened the app. Chapters are in
-            learning order. Each one explains what the screen is for, what to
-            click, and what the words mean. Press{' '}
+            A practical Tilsy training guide built around the real screens your
+            team uses every day. Start with the full day flow, then move into
+            selling, stock, credit follow-up, and owner checks in the same
+            order they happen in the shop. Each chapter shows the live screen,
+            what the labels mean, and the clicks in order. Press{' '}
             <strong className="font-semibold text-ink">Hear this chapter</strong>{' '}
             to listen while you look at the picture.
           </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full border border-line bg-card px-2.5 py-1 font-medium text-teal">
+              {toc.length} chapters
+            </span>
+            <span className="rounded-full border border-line bg-card px-2.5 py-1 font-medium text-ink-soft">
+              {signedIn ? 'Role-filtered view' : 'Public training view'}
+            </span>
+            <span className="rounded-full border border-line bg-card px-2.5 py-1 font-medium text-ink-soft">
+              Real screenshots + voice
+            </span>
+          </div>
           <p className="text-xs font-medium text-teal">{audience}</p>
         </header>
       ) : (
         <div>
           <p className="nx-eyebrow">Operator guide</p>
           <h2 className="font-display mt-1.5 text-2xl font-bold tracking-tight text-ink">
-            How to use — daily guide
+            How to use Tilsy
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Chapters in order. Start with “Your day, start to finish,” then the
-            screens you can open.
+            Start with “Your day, start to finish,” then open only the screens
+            you use. This page matches the live product and can read each
+            chapter aloud.
           </p>
           <p className="mt-1.5 text-xs font-medium text-teal">{audience}</p>
         </div>
       )}
 
-      <div className="rounded-2xl border border-teal/25 bg-teal/10 px-4 py-3.5 text-sm text-ink sm:px-5">
+      <div className="grid gap-3 md:grid-cols-[1.2fr_0.8fr]">
+        <div className="rounded-2xl border border-teal/25 bg-teal/10 px-4 py-3.5 text-sm text-ink sm:px-5">
         <p className="text-xs font-bold uppercase tracking-wider text-teal">
           How to read this guide
         </p>
         <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-ink-soft">
           <li>
             Open <strong className="font-semibold text-ink">Chapter 1</strong>{' '}
-            (Your day) — that is the whole loop.
+            (Your day) first. It gives the full shop loop from opening float to
+            owner review.
           </li>
           <li>
-            Then open only the chapters for screens you can see after login.
+            Then open only the chapters for screens you can see after login,
+            starting with Sell, Inventory, Customers, and Credit if you sell on
+            account.
           </li>
           <li>
-            In each chapter: overview → picture → numbered clicks → word meanings.
+            In each chapter: overview → picture → numbered clicks → word
+            meanings.
           </li>
           <li>
-            Word list at the end is an appendix — look up a label anytime.
+            Word list at the end is an appendix. Use it when a label or card in
+            Tilsy feels unclear.
           </li>
         </ol>
+        </div>
+        <div className="rounded-2xl border border-line bg-card px-4 py-3.5 text-sm text-ink sm:px-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+            What this page does
+          </p>
+          <ul className="mt-2 space-y-1.5 text-ink-soft">
+            <li>Uses real Tilsy screenshots on laptop and phone.</li>
+            <li>Filters chapters to the screens your account can open.</li>
+            <li>Reads each chapter aloud on supported browsers.</li>
+            <li>
+              Matches the current app flow: sign in, open shift, sell, review,
+              collect credit, close.
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -315,7 +352,7 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
           className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-brand-soft"
         >
           <BookOpen className="h-4 w-4" />
-          PDF
+          Owner guide PDF
         </a>
       </div>
 
@@ -688,18 +725,23 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link
             to="/"
-            className="flex items-center gap-2 font-display text-sm font-bold"
+            className="flex items-center gap-2.5 font-display text-sm font-bold text-ink"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-royal to-teal text-[10px] text-white">
-              NX
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface shadow-sm">
+              <TilsyMark className="h-6 w-6" />
             </span>
-            Tilsy Guide
+            <span>
+              <span className="block leading-none">Tilsy</span>
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
+                How to use
+              </span>
+            </span>
           </Link>
           <Link
             to="/login"
             className="text-sm font-semibold text-teal hover:underline"
           >
-            Sign in to practice
+            {signedIn ? 'Back to app' : 'Sign in to practice'}
           </Link>
         </div>
       </div>

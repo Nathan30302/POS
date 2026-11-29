@@ -134,11 +134,38 @@ function step(n, text) {
   y += 2
 }
 
+function callout(title, text) {
+  const pad = 12
+  const titleSize = 10
+  const bodySize = 9.5
+  const bodyLines = doc.splitTextToSize(text, maxW - pad * 2)
+  const boxH = 18 + bodyLines.length * 12 + pad * 2
+  ensure(boxH + 10)
+  doc.setFillColor(...C.softBlue)
+  doc.setDrawColor(...C.line)
+  doc.roundedRect(M, y - 10, maxW, boxH, 8, 8, 'FD')
+  doc.setFillColor(...C.teal)
+  doc.rect(M, y - 10, 4, boxH, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(titleSize)
+  doc.setTextColor(...C.ink)
+  doc.text(title, M + pad, y + 6)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(bodySize)
+  doc.setTextColor(...C.soft)
+  let ty = y + 22
+  for (const line of bodyLines) {
+    doc.text(line, M + pad, ty)
+    ty += 12
+  }
+  y += boxH + 12
+}
+
 // ── Cover band ──────────────────────────────────────────────
 doc.setFillColor(...C.softBlue)
-doc.rect(0, 0, pageW, 108, 'F')
+doc.rect(0, 0, pageW, 126, 'F')
 doc.setFillColor(...C.teal)
-doc.rect(0, 108, pageW, 3, 'F')
+doc.rect(0, 126, pageW, 3, 'F')
 
 doc.setFont('helvetica', 'bold')
 doc.setFontSize(11)
@@ -153,16 +180,26 @@ doc.text('Tilsy for business owners', M, 68)
 doc.setFont('helvetica', 'normal')
 doc.setFontSize(10.5)
 doc.setTextColor(...C.soft)
-doc.text('A short introduction to the shop operating system', M, 88)
+doc.text('A clear overview of the shop operating system', M, 88)
+doc.text('Sell, stock, credit follow-up, and owner control in one workspace.', M, 106)
 
-y = 132
+y = 150
+
+h2('At a glance')
+bullet('What it is.', 'A shop operating system that connects the till, stock, customers, credit, expenses, and owner controls.')
+bullet('Who it fits.', 'Retail, pharmacy, grocery, and multi-branch shops that need speed at the counter and visibility after the sale.')
+bullet('What owners get.', 'Clear sales, stock movement, money-leak visibility, and role-based control for staff.')
+callout(
+  'Why people choose Tilsy',
+  'It is designed for real counters: fast selling, clean receipts, stock that moves with the sale, and management tools that help owners catch issues early.',
+)
 
 h2('What Tilsy is')
 body(
   'Tilsy is a shop operating system. It brings your till, stock, and owner desk into one place so the counter and the back office stay aligned.',
 )
 body(
-  'You sell on Sell. Stock updates as you sell. Owners and managers use Command to see what is moving — and what needs attention. Receipts carry your shop name, not a generic label.',
+  'You sell on Sell. Stock updates as you sell. Owners and managers use Command to see what is moving, what is overdue, and what needs attention. Receipts carry your shop name, not a generic label.',
 )
 
 h2('Who it is for')
@@ -177,27 +214,34 @@ h2('How it helps')
 bullet('Sales and stock stay in sync.', 'When an item leaves the counter, the shelf count moves with it.')
 bullet('Receipts with your shop name.', 'Customers see your business on every receipt — phone and address when you add them.')
 bullet('Roles for staff.', 'Cashiers can sell. Managers get stock, voids, and discounts only when you allow it.')
+bullet('Credit follow-up stays visible.', 'Record credit sales with due dates and keep overdue customers in one queue instead of chasing memory.')
 bullet('Command for leaks and trust.', 'A clear owner desk for sales, stock pressure, and signals that something may be off.')
 bullet('Phone till and offline resilience.', 'Sell from a phone or tablet; the till can keep working when the connection drops.')
 bullet('Multi-branch ready.', 'Run more than one location under the same business, with one way of selling and checking in.')
 
 h2('How you use it (day to day)')
-step(1, 'Create a shop — Sign up and register your business.')
-step(2, 'Get approved — A Tilsy admin reviews and activates the shop before the till goes live.')
-step(3, 'Set your name — Put your shop name (and contact details) on receipts in Settings.')
-step(4, 'Add products — Build your catalogue so the till knows prices and stock.')
-step(5, 'Sell — Open a shift → scan or pick items → take payment → Complete the sale.')
-step(6, 'Check Command — See how the day is going and spot issues early.')
-step(7, 'Close the shift — End cleanly so cash and sales match what happened on the floor.')
+step(1, 'Create your shop — Sign up and register the business.')
+step(2, 'Get approved — A Tilsy admin activates the shop before live selling starts.')
+step(3, 'Set the business identity — Put your real shop name and contact details on receipts in Settings.')
+step(4, 'Load products and prices — Build the catalogue so sales and stock start from the right numbers.')
+step(5, 'Run the day — Open shift, sell, receive stock, and record customer credit where needed.')
+step(6, 'Review owner controls — Check Command, Trust, and the credit queue before problems pile up.')
+step(7, 'Close cleanly — End the shift with a counted drawer and a clear picture of the day.')
 y += 4
 soft(
   'Training lives in the product: open How to use anytime for a full walkthrough of the real screens.',
 )
 
+h2('What a normal day looks like')
+bullet('Morning.', 'Open the shift, confirm the opening float, and make sure the till is ready before the first customer.')
+bullet('During the day.', 'Sell quickly, search products, take payment, and let stock drop automatically as each sale completes.')
+bullet('When a customer owes money.', 'Save the customer, use credit at checkout, set the due date, and follow up later from the credit queue.')
+bullet('Before closing.', 'Review Command and the credit inbox so the owner sees both cash performance and money still to be collected.')
+
 rule()
 h2('Getting started')
 body(
-  'Create a shop, sign in when you are ready, or open How to use in the app for the click-by-click guide.',
+  'Create a shop, sign in when you are ready, and open How to use in the app for the click-by-click guide with real screenshots and voice walkthroughs.',
 )
 soft('Tilsy — Shop OS for counters that need to move fast and stay honest.')
 
