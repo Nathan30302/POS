@@ -116,7 +116,7 @@ teamRouter.get('/', async (req: AuthedRequest, res) => {
         ? `${activeSeats} of ${maxUsers} seats used${
             sub?.planLabel ? ` · ${sub.planLabel}` : ''
           }`
-        : `${sub?.planLabel || 'Your'} plan allows ${maxUsers} users. Deactivate someone or ask NEXORA to raise the limit.`,
+        : `${sub?.planLabel || 'Your'} plan allows ${maxUsers} users. Deactivate someone or ask Tilsy to raise the limit.`,
     },
   })
 })

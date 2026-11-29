@@ -29,6 +29,12 @@ productsRouter.use(requireAuth, requireBusinessMember)
 const uploadRoot = path.join(process.cwd(), 'uploads', 'products')
 fs.mkdirSync(uploadRoot, { recursive: true })
 
+function tenantUploadDir(businessId: string) {
+  const dir = path.join(uploadRoot, businessId)
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
+
 function sniffImage(buf: Buffer): 'jpg' | 'png' | 'gif' | 'webp' | 'heic' | null {
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
     return 'jpg'
@@ -69,7 +75,14 @@ function sniffImage(buf: Buffer): 'jpg' | 'png' | 'gif' | 'webp' | 'heic' | null
 
 const imageUpload = multer({
   storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, uploadRoot),
+    destination: (req, _file, cb) => {
+      const businessId = (req as AuthedRequest).businessId
+      if (!businessId) {
+        cb(new Error('Business required for photo upload'), '')
+        return
+      }
+      cb(null, tenantUploadDir(businessId))
+    },
     filename: (_req, file, cb) => {
       const raw = path.extname(file.originalname || '').toLowerCase()
       const ext = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(raw)
@@ -133,19 +146,22 @@ productsRouter.post(
             : 'That file is not a usable photo. Try JPEG or PNG.',
       })
     }
+    const businessId = req.businessId!
+    const dir = tenantUploadDir(businessId)
     const ext = kind === 'jpg' ? '.jpg' : `.${kind}`
     let filename = file.filename
     if (!filename.toLowerCase().endsWith(ext)) {
       const next = filename.replace(/\.[^.]+$/, '') + ext
       try {
-        fs.renameSync(file.path, path.join(uploadRoot, next))
+        fs.renameSync(file.path, path.join(dir, next))
         filename = next
       } catch {
         fs.unlink(file.path, () => undefined)
         return res.status(400).json({ error: 'Could not store that photo' })
       }
     }
-    res.status(201).json({ url: `/uploads/products/${filename}` })
+    // Tenant-scoped path — isolates photos per shop on shared volume
+    res.status(201).json({ url: `/uploads/products/${businessId}/${filename}` })
   },
 )
 
@@ -156,52 +172,109 @@ productsRouter.get(
   const q = String(req.query.q || '').trim()
   // Sell path: lean=1 skips supplier join + batch counts (faster till open)
   const lean = String(req.query.lean || '') === '1'
-  const products = await prisma.product.findMany({
-    where: {
-      businessId: req.businessId!,
-      active: true,
-      ...(q
-        ? {
-            OR: [
-              { name: { contains: q } },
-              { barcode: { contains: q } },
-              { sku: { contains: q } },
-            ],
-          }
-        : {}),
-    },
-    // Hot path (Sell + Inventory) — skip description / variants / unused columns
-    select: {
-      id: true,
-      name: true,
-      barcode: true,
-      sku: true,
-      costPrice: true,
-      sellingPrice: true,
-      stockQuantity: true,
-      lowStockThreshold: true,
-      trackExpiry: true,
-      expiryDate: true,
-      requiresPrescription: true,
-      imageUrl: true,
-      preferredSupplierId: true,
-      createdAt: true,
-      updatedAt: true,
-      category: { select: { name: true } },
-      ...(lean
-        ? {}
-        : {
-            preferredSupplier: { select: { id: true, name: true } },
-            _count: {
-              select: {
-                batches: { where: { quantity: { gt: 0 } } },
-              },
+  // Till can omit image URLs to avoid hydrating 2k photo fetches
+  const noImages = String(req.query.noImages || '') === '1'
+  const pageRaw = Number(req.query.page)
+  const sizeRaw = Number(req.query.pageSize)
+  const paginate =
+    String(req.query.paginate || '') === '1' ||
+    (req.query.page != null && String(req.query.page) !== '')
+  const page =
+    Number.isFinite(pageRaw) && pageRaw >= 1 ? Math.floor(pageRaw) : 1
+  // Inventory UI: pageSize ~48–50. Sell/labels: hard cap so we never dump unbounded rows.
+  const maxTake = lean ? 2500 : paginate ? 200 : 2500
+  const defaultSize = lean ? 2000 : paginate ? 50 : 2500
+  const pageSize = Math.min(
+    maxTake,
+    Math.max(
+      1,
+      Number.isFinite(sizeRaw) && sizeRaw > 0
+        ? Math.floor(sizeRaw)
+        : defaultSize,
+    ),
+  )
+
+  const where = {
+    businessId: req.businessId!,
+    active: true,
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q } },
+            { barcode: { contains: q } },
+            { sku: { contains: q } },
+          ],
+        }
+      : {}),
+  }
+
+  const select = {
+    id: true,
+    name: true,
+    barcode: true,
+    sku: true,
+    costPrice: true,
+    sellingPrice: true,
+    stockQuantity: true,
+    lowStockThreshold: true,
+    trackExpiry: true,
+    expiryDate: true,
+    requiresPrescription: true,
+    ...(noImages ? {} : { imageUrl: true as const }),
+    preferredSupplierId: true,
+    createdAt: true,
+    updatedAt: true,
+    category: { select: { name: true } },
+    ...(lean
+      ? {}
+      : {
+          preferredSupplier: { select: { id: true, name: true } },
+          _count: {
+            select: {
+              batches: { where: { quantity: { gt: 0 } } },
             },
-          }),
-    },
+          },
+        }),
+  }
+
+  if (paginate) {
+    const [total, products] = await Promise.all([
+      prisma.product.count({ where }),
+      prisma.product.findMany({
+        where,
+        select,
+        orderBy: { name: 'asc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ])
+    const totalPages = Math.max(1, Math.ceil(total / pageSize))
+    return res.json({
+      products,
+      total,
+      page,
+      pageSize,
+      totalPages,
+    })
+  }
+
+  // Sell lean / Labels: single capped query (search via q still works)
+  const products = await prisma.product.findMany({
+    where,
+    select,
     orderBy: { name: 'asc' },
+    take: pageSize,
   })
-  res.json({ products })
+  const total = products.length < pageSize
+    ? products.length
+    : await prisma.product.count({ where })
+  res.json({
+    products,
+    total,
+    page: 1,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  })
 },
 )
 

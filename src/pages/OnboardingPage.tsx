@@ -49,7 +49,7 @@ export function OnboardingPage() {
     <div className="mx-auto max-w-xl space-y-4">
       <div className="rounded-[24px] border border-line bg-[#0b1224] p-5 text-white">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal">
-          Welcome to NEXORA
+          Welcome to Tilsy
         </p>
         <h2 className="font-display mt-2 text-3xl font-bold tracking-tight">
           Set up your shop

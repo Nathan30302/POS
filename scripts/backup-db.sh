@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NEXORA SQLite backup — copy while stopping writes briefly is ideal;
+# Tilsy SQLite backup — copy while stopping writes briefly is ideal;
 # for demo/LAN shops this hot-copy is usually enough.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

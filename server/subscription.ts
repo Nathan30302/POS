@@ -155,13 +155,13 @@ export function accessFromBusiness(business: Business): {
     return {
       access: 'blocked',
       accessMessage:
-        'Your shop is waiting for NEXORA approval. You will be able to sign in once an admin activates it.',
+        'Your shop is waiting for Tilsy approval. You will be able to sign in once an admin activates it.',
     }
   }
   if (business.status === 'SUSPENDED') {
     return {
       access: 'blocked',
-      accessMessage: 'Subscription suspended — contact NEXORA to reactivate.',
+      accessMessage: 'Subscription suspended — contact Tilsy to reactivate.',
     }
   }
   if (business.status === 'CANCELLED') {

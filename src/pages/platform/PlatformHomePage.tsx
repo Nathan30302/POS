@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LiveAmbient } from '@/components/LiveSkyScene'
+import { TilsyMark } from '@/components/TilsyMark'
 import { Button } from '@/components/ui/Button'
 import { FormBanner } from '@/components/ui/FormBanner'
 import { Input } from '@/components/ui/Input'
@@ -159,6 +160,7 @@ function fmtRelative(iso: string | null | undefined) {
 export function PlatformHomePage() {
   const { logout, user } = useAuth()
   const navigate = useNavigate()
+  const canMutate = user?.role === 'SUPER_ADMIN'
   const [stats, setStats] = useState<Stats>({
     businesses: 0,
     active: 0,
@@ -181,6 +183,7 @@ export function PlatformHomePage() {
   const [planFilter, setPlanFilter] = useState('ALL')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selected, setSelected] = useState<BusinessRow | null>(null)
+  const [detailReady, setDetailReady] = useState(false)
   const [billingEvents, setBillingEvents] = useState<BillingEvent[]>([])
   const [showCreate, setShowCreate] = useState(false)
   const [form, setForm] = useState({
@@ -244,9 +247,11 @@ export function PlatformHomePage() {
         }>(`/platform/businesses/${selectedId}`)
         setSelected(detail.business as BusinessRow)
         setBillingEvents(detail.events ?? [])
+        setDetailReady(true)
       } catch {
         const onPage = b.businesses.find((row) => row.id === selectedId)
         if (onPage) setSelected(onPage)
+        setDetailReady(false)
       }
     }
   }, [
@@ -283,6 +288,7 @@ export function PlatformHomePage() {
   function openDetails(row: BusinessRow) {
     setSelectedId(row.id)
     setSelected(row)
+    setDetailReady(false)
     setBillingEvents([])
     void api<{
       business: BusinessRow
@@ -291,8 +297,11 @@ export function PlatformHomePage() {
       .then((detail) => {
         setSelected(detail.business as BusinessRow)
         setBillingEvents(detail.events ?? [])
+        setDetailReady(true)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        setDetailReady(Boolean(Object.keys(row.modules || {}).length))
+      })
   }
 
   function filterByStatus(status: (typeof STATUS_FILTERS)[number]) {
@@ -393,6 +402,14 @@ export function PlatformHomePage() {
   }
 
   async function saveEntitlements(id: string) {
+    if (!canMutate) {
+      setError('Support accounts are read-only')
+      return
+    }
+    if (!detailReady) {
+      setError('Wait for shop details to finish loading before saving')
+      return
+    }
     setBusyId(id)
     setError('')
     setOk('')
@@ -449,23 +466,30 @@ export function PlatformHomePage() {
         <header className="overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-royal/12 via-card to-teal/8 p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-royal">
-                NEXORA Platform
-              </p>
+              <div className="flex items-center gap-2.5">
+                <TilsyMark className="h-9 w-9 shrink-0" />
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-royal">
+                  Tilsy Platform
+                </p>
+              </div>
               <h1 className="font-display nx-page-title mt-1">
                 Business console
               </h1>
               <p className="text-sm text-ink-soft">
-                {user?.email} · approve shops, plans, entitlements, and access
+                {user?.email}
+                {user?.role === 'SUPPORT' ? ' · read-only support' : ''} ·
+                approve shops, plans, entitlements, and access
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                onClick={() => setShowCreate((v) => !v)}
-              >
-                {showCreate ? 'Close create' : 'Register business'}
-              </Button>
+              {canMutate ? (
+                <Button
+                  type="button"
+                  onClick={() => setShowCreate((v) => !v)}
+                >
+                  {showCreate ? 'Close create' : 'Register business'}
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 variant="secondary"
@@ -816,7 +840,7 @@ export function PlatformHomePage() {
                         >
                           Details
                         </Button>
-                        {b.status === 'PENDING_APPROVAL' ? (
+                        {canMutate && b.status === 'PENDING_APPROVAL' ? (
                           <Button
                             type="button"
                             className="min-h-8 rounded-lg px-2 text-[10px]"
@@ -826,7 +850,8 @@ export function PlatformHomePage() {
                             Approve
                           </Button>
                         ) : null}
-                        {b.status !== 'SUSPENDED' &&
+                        {canMutate &&
+                        b.status !== 'SUSPENDED' &&
                         b.status !== 'PENDING_APPROVAL' &&
                         b.status !== 'CANCELLED' ? (
                           <Button
@@ -838,7 +863,7 @@ export function PlatformHomePage() {
                           >
                             Suspend
                           </Button>
-                        ) : b.status === 'SUSPENDED' ? (
+                        ) : canMutate && b.status === 'SUSPENDED' ? (
                           <Button
                             type="button"
                             variant="secondary"
@@ -1016,85 +1041,102 @@ export function PlatformHomePage() {
                 </p>
               </div>
 
-              <div className="space-y-2 rounded-2xl border border-line p-4 text-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
-                  Quick actions
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {selected.status === 'PENDING_APPROVAL' ? (
-                    <>
+              {canMutate ? (
+                <div className="space-y-2 rounded-2xl border border-line p-4 text-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+                    Quick actions
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selected.status === 'PENDING_APPROVAL' ? (
+                      <>
+                        <Button
+                          type="button"
+                          className="min-h-9 rounded-lg text-[11px]"
+                          disabled={busyId === selected.id}
+                          onClick={() => void setStatus(selected.id, 'TRIAL')}
+                        >
+                          Approve (trial)
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          className="min-h-9 rounded-lg text-[11px]"
+                          disabled={busyId === selected.id}
+                          onClick={() =>
+                            void setStatus(selected.id, 'CANCELLED')
+                          }
+                        >
+                          Reject
+                        </Button>
+                      </>
+                    ) : null}
+                    {selected.status === 'SUSPENDED' ? (
                       <Button
                         type="button"
                         className="min-h-9 rounded-lg text-[11px]"
                         disabled={busyId === selected.id}
-                        onClick={() => void setStatus(selected.id, 'TRIAL')}
+                        onClick={() => void setStatus(selected.id, 'ACTIVE')}
                       >
-                        Approve (trial)
+                        Reactivate
                       </Button>
+                    ) : selected.status !== 'PENDING_APPROVAL' &&
+                      selected.status !== 'CANCELLED' ? (
                       <Button
                         type="button"
                         variant="secondary"
                         className="min-h-9 rounded-lg text-[11px]"
                         disabled={busyId === selected.id}
-                        onClick={() => void setStatus(selected.id, 'CANCELLED')}
+                        onClick={() => void setStatus(selected.id, 'SUSPENDED')}
                       >
-                        Reject
+                        Suspend
                       </Button>
-                    </>
-                  ) : null}
-                  {selected.status === 'SUSPENDED' ? (
-                    <Button
-                      type="button"
-                      className="min-h-9 rounded-lg text-[11px]"
-                      disabled={busyId === selected.id}
-                      onClick={() => void setStatus(selected.id, 'ACTIVE')}
-                    >
-                      Reactivate
-                    </Button>
-                  ) : selected.status !== 'PENDING_APPROVAL' &&
-                    selected.status !== 'CANCELLED' ? (
+                    ) : null}
                     <Button
                       type="button"
                       variant="secondary"
                       className="min-h-9 rounded-lg text-[11px]"
                       disabled={busyId === selected.id}
-                      onClick={() => void setStatus(selected.id, 'SUSPENDED')}
+                      onClick={() => void startTrial(selected.id)}
                     >
-                      Suspend
+                      Start / extend trial
                     </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="min-h-9 rounded-lg text-[11px]"
-                    disabled={busyId === selected.id}
-                    onClick={() => void startTrial(selected.id)}
-                  >
-                    Start / extend trial
-                  </Button>
-                  <Button
-                    type="button"
-                    className="min-h-9 rounded-lg text-[11px]"
-                    disabled={busyId === selected.id}
-                    onClick={() =>
-                      void charge(selected.id, edit.plan || selected.plan, 'monthly')
-                    }
-                  >
-                    Record month pay
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="min-h-9 rounded-lg text-[11px]"
-                    disabled={busyId === selected.id}
-                    onClick={() =>
-                      void charge(selected.id, edit.plan || selected.plan, 'yearly')
-                    }
-                  >
-                    Record year pay
-                  </Button>
+                    <Button
+                      type="button"
+                      className="min-h-9 rounded-lg text-[11px]"
+                      disabled={busyId === selected.id}
+                      onClick={() =>
+                        void charge(
+                          selected.id,
+                          edit.plan || selected.plan,
+                          'monthly',
+                        )
+                      }
+                    >
+                      Record month pay
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="min-h-9 rounded-lg text-[11px]"
+                      disabled={busyId === selected.id}
+                      onClick={() =>
+                        void charge(
+                          selected.id,
+                          edit.plan || selected.plan,
+                          'yearly',
+                        )
+                      }
+                    >
+                      Record year pay
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <p className="rounded-2xl border border-line bg-surface/60 p-4 text-xs text-ink-soft">
+                  Support role is read-only — ask a super admin to approve,
+                  suspend, or bill shops.
+                </p>
+              )}
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
@@ -1234,13 +1276,17 @@ export function PlatformHomePage() {
               </div>
             ) : null}
 
-            <Button
-              type="button"
-              disabled={busyId === selected.id}
-              onClick={() => void saveEntitlements(selected.id)}
-            >
-              Save plan, limits & modules
-            </Button>
+            {canMutate ? (
+              <Button
+                type="button"
+                disabled={busyId === selected.id || !detailReady}
+                onClick={() => void saveEntitlements(selected.id)}
+              >
+                {!detailReady
+                  ? 'Loading details…'
+                  : 'Save plan, limits & modules'}
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </div>

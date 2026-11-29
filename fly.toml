@@ -1,4 +1,4 @@
-# NEXORA Shop OS — Fly.io always-on demo
+# Tilsy Shop OS — Fly.io always-on demo
 # Deploy: fly apps create nexora-shop-demo && fly volumes create nexora_data --size 1 --region jnb
 #         fly secrets set JWT_SECRET=... MOMO_WEBHOOK_SECRET=... CORS_ORIGIN=https://….fly.dev SHOP_PUBLIC_ORIGIN=https://….fly.dev
 #         fly deploy

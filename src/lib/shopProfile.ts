@@ -30,7 +30,7 @@ export async function fetchShopProfile(): Promise<ShopReceiptProfile> {
   const data = await api<BusinessMe>('/business/me')
   const settings = data.business.settings || {}
   return {
-    name: data.business.name || 'NEXORA Shop',
+    name: data.business.name || 'Tilsy Shop',
     phone: data.business.phone || undefined,
     address: data.business.address || undefined,
     currency: data.business.currency || 'ZMW',

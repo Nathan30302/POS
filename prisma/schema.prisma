@@ -17,7 +17,7 @@ enum BusinessStatus {
   SUSPENDED
   TRIAL
   CANCELLED
-  /// Self-serve signup waiting for NEXORA platform admin approval
+  /// Self-serve signup waiting for Tilsy platform admin approval
   PENDING_APPROVAL
 }
 
@@ -68,6 +68,14 @@ enum NotificationType {
   PAYMENT
   SYSTEM
   INSIGHT
+  CREDIT
+}
+
+enum CreditStatus {
+  OPEN
+  PARTIAL
+  PAID
+  WRITTEN_OFF
 }
 
 model PlatformUser {
@@ -134,6 +142,7 @@ model Business {
   branchStocks    BranchStock[]
   stockTransfers  StockTransfer[]
   customerPayments CustomerPayment[]
+  creditNotes        CreditNote[]
   subscriptionEvents SubscriptionEvent[]
   productBatches     ProductBatch[]
 
@@ -280,7 +289,9 @@ model Product {
   @@unique([businessId, barcode])
   @@unique([businessId, sku])
   @@index([businessId])
+  @@index([businessId, active])
   @@index([businessId, name])
+  @@index([businessId, active, name])
   @@index([preferredSupplierId])
 }
 
@@ -400,9 +411,34 @@ model Customer {
   business Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
   sales    Sale[]
   payments CustomerPayment[]
+  creditNotes CreditNote[]
 
   @@index([businessId])
   @@index([businessId, active])
+  @@index([businessId, balance])
+}
+
+/// Per-sale (or manual) credit / layaway line — follow-ups and overdue queue.
+model CreditNote {
+  id         String       @id @default(cuid())
+  businessId String
+  customerId String
+  saleId     String?      @unique
+  amount     Float
+  amountPaid Float        @default(0)
+  dueAt      DateTime
+  notes      String?
+  status     CreditStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sale     Sale?    @relation(fields: [saleId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, status, dueAt])
+  @@index([businessId, dueAt])
+  @@index([customerId, status])
 }
 
 /// Payment against customer credit balance (not a sale).
@@ -463,16 +499,19 @@ model Sale {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  business Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  branch   Branch?    @relation(fields: [branchId], references: [id])
-  customer Customer?  @relation(fields: [customerId], references: [id])
-  soldBy   User?      @relation("SoldBy", fields: [soldById], references: [id])
-  items    SaleItem[]
-  payments PaymentAttempt[]
+  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch     Branch?     @relation(fields: [branchId], references: [id])
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+  soldBy     User?       @relation("SoldBy", fields: [soldById], references: [id])
+  items      SaleItem[]
+  payments   PaymentAttempt[]
+  creditNote CreditNote?
 
   @@unique([businessId, clientSaleId])
   @@index([businessId, createdAt])
   @@index([businessId, status])
+  @@index([businessId, paymentMethod, createdAt])
+  @@index([customerId, createdAt])
 }
 
 model SaleItem {

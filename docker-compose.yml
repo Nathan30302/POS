@@ -1,4 +1,4 @@
-# NEXORA production-oriented Postgres (optional).
+# Tilsy production-oriented Postgres (optional).
 # Local demo can keep SQLite — see docs/DEPLOY.md
 services:
   db:

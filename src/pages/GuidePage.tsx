@@ -67,7 +67,7 @@ function ScreenShot({
         />
       </div>
       <figcaption className="border-t border-line px-3.5 py-2.5 text-xs text-ink-soft">
-        Real NEXORA screen · {device === 'phone' ? 'Phone' : 'Laptop'} ·{' '}
+        Real Tilsy screen · {device === 'phone' ? 'Phone' : 'Laptop'} ·{' '}
         {chapter.title}
       </figcaption>
     </figure>
@@ -234,11 +234,11 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
             className="inline-flex items-center gap-2 text-sm font-semibold text-teal transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            NEXORA
+            Tilsy
           </Link>
           <p className="nx-eyebrow">Operator guide</p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            How to use NEXORA — daily guide
+            How to use Tilsy — daily guide
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-base">
             Written for someone who has never opened the app. Chapters are in
@@ -311,7 +311,7 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
           Phone
         </button>
         <a
-          href="/docs/NEXORA-Owner-Guide.pdf"
+          href="/docs/Tilsy-Owner-Guide.pdf"
           className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-brand-soft"
         >
           <BookOpen className="h-4 w-4" />
@@ -693,7 +693,7 @@ export function GuidePage({ embedded = false }: { embedded?: boolean }) {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-royal to-teal text-[10px] text-white">
               NX
             </span>
-            NEXORA Guide
+            Tilsy Guide
           </Link>
           <Link
             to="/login"

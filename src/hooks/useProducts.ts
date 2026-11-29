@@ -16,7 +16,7 @@ type ApiProduct = {
   trackExpiry?: boolean
   expiryDate?: string | null
   requiresPrescription?: boolean
-  imageUrl: string | null
+  imageUrl?: string | null
   preferredSupplierId?: string | null
   preferredSupplier?: { id: string; name: string } | null
   _count?: { batches?: number }
@@ -47,25 +47,66 @@ function mapProduct(p: ApiProduct): Product {
   }
 }
 
-export function useProducts(opts?: { lean?: boolean }) {
+type UseProductsOpts = {
+  lean?: boolean
+  /** Inventory: server-side pages (default 50). */
+  pageSize?: number
+  paginate?: boolean
+}
+
+export function useProducts(opts?: UseProductsOpts) {
   const lean = Boolean(opts?.lean)
+  const paginate = Boolean(opts?.paginate) && !lean
+  const pageSize = opts?.pageSize ?? 50
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
 
-  const refresh = useCallback(async (refreshOpts?: { silent?: boolean }) => {
-    if (!refreshOpts?.silent) setLoading(true)
-    setError('')
-    try {
-      const path = lean ? '/products?lean=1' : '/products'
-      const data = await api<{ products: ApiProduct[] }>(path)
-      setProducts(data.products.map(mapProduct))
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load products')
-    } finally {
-      if (!refreshOpts?.silent) setLoading(false)
-    }
-  }, [lean])
+  const refresh = useCallback(
+    async (refreshOpts?: {
+      silent?: boolean
+      q?: string
+      page?: number
+    }) => {
+      if (!refreshOpts?.silent) setLoading(true)
+      setError('')
+      const q = refreshOpts?.q ?? query
+      const nextPage = refreshOpts?.page ?? page
+      try {
+        const params = new URLSearchParams()
+        if (lean) {
+          params.set('lean', '1')
+          params.set('noImages', '1')
+        }
+        if (paginate) {
+          params.set('paginate', '1')
+          params.set('page', String(nextPage))
+          params.set('pageSize', String(pageSize))
+        }
+        if (q.trim()) params.set('q', q.trim())
+        const qs = params.toString()
+        const path = qs ? `/products?${qs}` : '/products'
+        const data = await api<{
+          products: ApiProduct[]
+          total?: number
+          page?: number
+          totalPages?: number
+        }>(path)
+        setProducts(data.products.map(mapProduct))
+        setTotal(data.total ?? data.products.length)
+        setTotalPages(data.totalPages ?? 1)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load products')
+      } finally {
+        if (!refreshOpts?.silent) setLoading(false)
+      }
+    },
+    [lean, page, pageSize, paginate, query],
+  )
 
   useEffect(() => {
     void refresh()
@@ -120,7 +161,6 @@ export function useProducts(opts?: { lean?: boolean }) {
     await refresh()
   }
 
-  /** Optimistic stock patch after a sale — no full catalogue reload. */
   const applyStockDeltas = useCallback(
     (deltas: Array<{ productId: string; delta: number }>) => {
       if (!deltas.length) return
@@ -139,6 +179,15 @@ export function useProducts(opts?: { lean?: boolean }) {
     [],
   )
 
+  const search = useCallback((q: string) => {
+    setQuery(q)
+    setPage(1)
+  }, [])
+
+  const goToPage = useCallback((next: number) => {
+    setPage(Math.max(1, next))
+  }, [])
+
   return {
     products,
     loading,
@@ -148,5 +197,13 @@ export function useProducts(opts?: { lean?: boolean }) {
     createProduct,
     updateProduct,
     deleteProduct,
+    query,
+    search,
+    page,
+    pageSize,
+    total,
+    totalPages,
+    goToPage,
+    paginate,
   }
 }

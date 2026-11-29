@@ -1,5 +1,5 @@
 /**
- * Capture real NEXORA UI screenshots for the operator guide.
+ * Capture real Tilsy UI screenshots for the operator guide.
  * Requires: npm run dev (web :5173 + API :4000)
  *
  *   node scripts/capture-guide-screens.mjs

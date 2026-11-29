@@ -37,7 +37,7 @@ export function PlatformLoginPage() {
       if (next.kind !== 'platform') {
         logout()
         setError(
-          'This portal is for NEXORA operators only. Shop staff should use the shop sign-in page.',
+          'This portal is for Tilsy operators only. Shop staff should use the shop sign-in page.',
         )
         return
       }
@@ -59,7 +59,7 @@ export function PlatformLoginPage() {
         className="rounded-[1.25rem] border border-white/10 bg-[#0c1528]/88 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-8"
       >
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7DD3C0]">
-          NEXORA Platform
+          Tilsy Platform
         </p>
         <h1 className="font-display mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
           Operator sign-in
@@ -80,7 +80,7 @@ export function PlatformLoginPage() {
             className="mt-5 w-full rounded-[0.875rem] border border-[#3563E9]/40 bg-[#3563E9]/15 px-3 py-2.5 text-left transition hover:bg-[#3563E9]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0]"
           >
             <span className="block text-sm font-semibold text-white">
-              Demo operator
+              Tilsy demo operator
             </span>
             <span className="mt-1 block font-mono text-[10px] leading-snug text-slate-400 break-all">
               {platformDemo.email}

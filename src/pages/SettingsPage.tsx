@@ -493,7 +493,7 @@ export function SettingsPage() {
             <h3 className="nx-section-title">Landing page look</h3>
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            Accent, headline tone, and hero atmosphere for the public NEXORA
+            Accent, headline tone, and hero atmosphere for the public Tilsy
             landing (shown when signed out).
           </p>
         </div>

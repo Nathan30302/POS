@@ -1,4 +1,4 @@
-# NEXORA Shop OS — current state (v0.1.0)
+# Tilsy Shop OS — current state (v0.1.0)
 
 Last updated: 23 Nov 2026
 
@@ -6,7 +6,7 @@ Progress tracker: **[DEVELOPMENT-CHECKLIST.md](./DEVELOPMENT-CHECKLIST.md)**.
 
 **Latest engineering pass (gap closure after Waves 1–5):** Multi-shop `GET /auth/memberships` + `POST /auth/switch-business` (Settings → Your shops), production `/uploads` behind `requireAuth`, Settings theme card + shop switcher extracted, `docs/ARCHITECTURE.md` + `docs/QUALITY-ASSESSMENT.md`, README testing section, Playwright in CI. Waves 1–5 remain shipped.
 
-NEXORA is a multi-tenant **shop operating system** (Sell, inventory, ledger, customers, Pulse, team, settings) — not a single-register toy POS. Stack: React 19 + Vite 8 + Tailwind 4 + Express 5 + Prisma 6 + SQLite.
+Tilsy is a multi-tenant **shop operating system** (Sell, inventory, ledger, customers, Pulse, team, settings) — not a single-register toy POS. Stack: React 19 + Vite 8 + Tailwind 4 + Express 5 + Prisma 6 + SQLite.
 
 **Local test URL (no cert warning):** http://localhost:5173  
 **API:** http://localhost:4000/api/health (or `:4001` if 4000 is stuck — set `API_PORT`)  

@@ -523,7 +523,7 @@ export function LiveTillDemo({ accent = '#21C77A' }: { accent?: Accent }) {
               </p>
             )}
             <p className="mt-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Powered by NEXORA
+              Powered by Tilsy
             </p>
           </div>
           <button

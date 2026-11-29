@@ -31,6 +31,7 @@ import {
   restoreBatchesFromAlloc,
   type BatchAlloc,
 } from '../pharmacy.js'
+import { createCreditNoteForSale } from '../creditNotes.js'
 import { prisma } from '../prisma.js'
 import { rateLimit } from '../rateLimit.js'
 import { isQuickVoid, QUICK_VOID_MS } from '../trust.js'
@@ -177,6 +178,9 @@ salesRouter.post(
       paymentMethod: z.enum(paymentMethods),
       notes: z.string().max(2000).optional(),
       customerId: z.string().optional(),
+      /** Follow-up / due date for credit sales (ISO date or datetime). */
+      creditDueAt: z.string().max(40).optional(),
+      creditNotes: z.string().max(500).optional(),
       /** Redeem loyalty points (server caps against balance + subtotal). */
       loyaltyPtsRedeemed: z.number().int().nonnegative().max(1_000_000).optional(),
       /** Required when cart includes Rx items (pharmacy). */
@@ -435,6 +439,21 @@ salesRouter.post(
           receiptNo,
         },
       })
+
+      if (
+        body.data.paymentMethod === 'CREDIT' &&
+        body.data.customerId &&
+        total > 0
+      ) {
+        await createCreditNoteForSale(tx, {
+          businessId,
+          customerId: body.data.customerId,
+          saleId: created.id,
+          amount: total,
+          dueAt: body.data.creditDueAt,
+          notes: body.data.creditNotes || undefined,
+        })
+      }
 
       void creditCustomerName
 
@@ -696,6 +715,21 @@ salesRouter.post(
                 balance: Number(
                   Math.max(0, customer.balance - existing.total).toFixed(2),
                 ),
+              },
+            })
+          }
+          const note = await tx.creditNote.findFirst({
+            where: { saleId: existing.id, businessId },
+          })
+          if (note && note.status !== 'PAID' && note.status !== 'WRITTEN_OFF') {
+            await tx.creditNote.update({
+              where: { id: note.id },
+              data: {
+                status: 'WRITTEN_OFF',
+                amountPaid: note.amount,
+                notes: [note.notes, `Voided: ${voidReason}`]
+                  .filter(Boolean)
+                  .join(' · '),
               },
             })
           }

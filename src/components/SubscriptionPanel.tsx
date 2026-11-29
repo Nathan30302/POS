@@ -144,7 +144,7 @@ export function SubscriptionPanel() {
       </ul>
 
       <p className="text-xs text-ink-soft">
-        To upgrade or renew, contact NEXORA platform support — they record MoMo /
+        To upgrade or renew, contact Tilsy platform support — they record MoMo /
         bank / card payments against your shop.
       </p>
 

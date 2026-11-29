@@ -1,16 +1,28 @@
 {
-  "name": "NEXORA",
-  "short_name": "NEXORA",
-  "description": "NEXORA business growth OS — sell, stock, team, and Pulse",
+  "name": "Tilsy",
+  "short_name": "Tilsy",
+  "description": "Tilsy business growth OS — sell, stock, team, and Pulse",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b1224",
-  "theme_color": "#3563E9",
+  "theme_color": "#0B1F3A",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/tilsy-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

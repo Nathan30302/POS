@@ -7,6 +7,7 @@ const loaders: Record<string, () => Promise<unknown>> = {
   '/app/sales': () => import('@/pages/sales/SalesPage'),
   '/app/insights': () => import('@/pages/InsightsPage'),
   '/app/customers': () => import('@/pages/CustomersPage'),
+  '/app/credit': () => import('@/pages/CreditReceivablesPage'),
   '/app/settings': () => import('@/pages/SettingsPage'),
   '/app/dashboard': () => import('@/pages/OwnerDashboardPage'),
   '/app/expenses': () => import('@/pages/ExpensesPage'),

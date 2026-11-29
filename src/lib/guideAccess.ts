@@ -1,5 +1,5 @@
 /**
- * Filter Guide chapters the same way NexoraShell filters nav:
+ * Filter Guide chapters the same way TilsyShell filters nav:
  * role (Command for cashiers), permissions, and business modules / lots.
  */
 import type { SessionUser } from '@/lib/api'
@@ -20,7 +20,7 @@ import type { GlossaryTerm } from '@/lib/guideGlossary'
 export type GuideAccessRule = {
   /** Nav permission gate — null means always allowed if module/role pass */
   permission?: Permission | null
-  /** Same module keys used by NexoraShell nav */
+  /** Same module keys used by TilsyShell nav */
   module?: keyof BusinessModules | 'lots' | 'always'
   /** Hide for cashier/sales the way Command is hidden */
   requireCommand?: boolean
@@ -30,7 +30,7 @@ export type GuideAccessRule = {
   topics?: string[]
 }
 
-/** Maps chapter id → access (mirrors NexoraShell link rules). */
+/** Maps chapter id → access (mirrors TilsyShell link rules). */
 export const GUIDE_CHAPTER_ACCESS: Record<string, GuideAccessRule> = {
   daily: { module: 'always', topics: ['daily'] },
   sell: { permission: 'sell', module: 'sell', topics: ['sell'] },

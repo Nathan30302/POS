@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
  * Happy-path: landing → login (demo) → Sell loads.
  * Requires: API + Vite running (npm run dev) OR webServer in playwright.config.
  */
-test.describe('NEXORA login → Sell', () => {
+test.describe('Tilsy login → Sell', () => {
   test('owner can open Sell', async ({ page }) => {
     await page.goto('/login')
     await page.getByLabel('Email').fill('owner@demo.shop')

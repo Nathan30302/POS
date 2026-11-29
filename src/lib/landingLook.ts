@@ -134,7 +134,7 @@ export function landingHeadline(tone: LandingTone): {
       headline: 'A fast till. Clear books.',
       support:
         'Cashiers keep the line moving. Owners see stock, voids, and each branch.',
-      whyEyebrow: 'Why NEXORA',
+      whyEyebrow: 'Why Tilsy',
       whyTitle: 'Accountability without slowing the counter.',
     }
   }

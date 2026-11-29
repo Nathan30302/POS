@@ -216,6 +216,7 @@ platformRouter.get('/businesses', async (req, res) => {
         lastPaymentRef: true,
         // settingsJson needed for entitlement overrides in snapshot
         settingsJson: true,
+        modulesJson: true,
         _count: {
           select: {
             products: true,
@@ -235,25 +236,27 @@ platformRouter.get('/businesses', async (req, res) => {
     }),
   ])
 
-  // One batched lookup for last sale — avoids per-row nested sales (N+1-ish)
+  // Per-business last sale (page-sized) — prior global take() missed quiet tenants
   const ids = rows.map((r) => r.id)
   const lastSaleByBiz = new Map<string, Date>()
   if (ids.length) {
-    const recent = await prisma.sale.findMany({
-      where: { businessId: { in: ids }, status: 'COMPLETED' },
-      orderBy: { createdAt: 'desc' },
-      select: { businessId: true, createdAt: true },
-      take: Math.min(ids.length * 3, 300),
-    })
-    for (const sale of recent) {
-      if (!lastSaleByBiz.has(sale.businessId)) {
-        lastSaleByBiz.set(sale.businessId, sale.createdAt)
-      }
+    const lasts = await Promise.all(
+      ids.map((id) =>
+        prisma.sale.findFirst({
+          where: { businessId: id, status: 'COMPLETED' },
+          orderBy: { createdAt: 'desc' },
+          select: { businessId: true, createdAt: true },
+        }),
+      ),
+    )
+    for (const sale of lasts) {
+      if (sale) lastSaleByBiz.set(sale.businessId, sale.createdAt)
     }
   }
 
   const businesses = rows.map((business) => {
-    const { memberships, settingsJson: _settingsJson, ...rest } = business
+    const { memberships, settingsJson: _settingsJson, modulesJson, ...rest } =
+      business
     const subscription = snapshotSubscription(
       business as unknown as import('@prisma/client').Business,
     )
@@ -263,8 +266,7 @@ platformRouter.get('/businesses', async (req, res) => {
     return {
       ...rest,
       owner: memberships[0]?.user ?? null,
-      // List skips modules payload — open Details for full entitlements/modules
-      modules: {} as Record<string, boolean>,
+      modules: parseModulesJson(modulesJson, business.industry),
       subscription,
       branchCount,
       userCount,

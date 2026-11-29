@@ -86,7 +86,7 @@ function resolveOrProvisionSecret(
   }
   if (fromEnv) {
     console.warn(
-      `[nexora] ${envKey} is missing, short, or a placeholder — auto-provisioning for boot`,
+      `[tilsy] ${envKey} is missing, short, or a placeholder — auto-provisioning for boot`,
     )
   }
 
@@ -94,7 +94,7 @@ function resolveOrProvisionSecret(
   if (fromFile) {
     process.env[envKey] = fromFile
     console.warn(
-      `[nexora] ${label} loaded from ${filePath} (set ${envKey} in the host for real production)`,
+      `[tilsy] ${label} loaded from ${filePath} (set ${envKey} in the host for real production)`,
     )
     return fromFile
   }
@@ -104,11 +104,11 @@ function resolveOrProvisionSecret(
   const persisted = writePersistedSecret(filePath, generated)
   if (persisted) {
     console.warn(
-      `[nexora] ${label} auto-generated and saved to ${filePath} — sessions/webhooks stay stable across restarts while the volume persists. Set ${envKey} explicitly for real production.`,
+      `[tilsy] ${label} auto-generated and saved to ${filePath} — sessions/webhooks stay stable across restarts while the volume persists. Set ${envKey} explicitly for real production.`,
     )
   } else {
     console.warn(
-      `[nexora] ${label} auto-generated in-memory only (could not write ${filePath}) — value resets on restart; mount a volume at /data or set ${envKey}.`,
+      `[tilsy] ${label} auto-generated in-memory only (could not write ${filePath}) — value resets on restart; mount a volume at /data or set ${envKey}.`,
     )
   }
   return generated
@@ -152,7 +152,7 @@ export function loadAppEnv(): AppEnv {
       databaseUrl = PROD_SQLITE_DEFAULT
       process.env.DATABASE_URL = databaseUrl
       console.warn(
-        `[nexora] DATABASE_URL missing in production — defaulting to ${PROD_SQLITE_DEFAULT} (mount a volume at /data for persistence)`,
+        `[tilsy] DATABASE_URL missing in production — defaulting to ${PROD_SQLITE_DEFAULT} (mount a volume at /data for persistence)`,
       )
     }
 
@@ -174,20 +174,20 @@ export function loadAppEnv(): AppEnv {
         process.env.CORS_ORIGIN = corsRaw
         console.warn(
           corsList.length === 1
-            ? `[nexora] CORS_ORIGIN unset — deriving from Railway public origin: ${publicOrigin}`
-            : `[nexora] Ensured Railway public origin in CORS_ORIGIN: ${publicOrigin}`,
+            ? `[tilsy] CORS_ORIGIN unset — deriving from Railway public origin: ${publicOrigin}`
+            : `[tilsy] Ensured Railway public origin in CORS_ORIGIN: ${publicOrigin}`,
         )
       }
       if (!shopPublicOrigin) {
         shopPublicOrigin = publicOrigin
         process.env.SHOP_PUBLIC_ORIGIN = publicOrigin
         console.warn(
-          `[nexora] SHOP_PUBLIC_ORIGIN unset — deriving from Railway: ${publicOrigin}`,
+          `[tilsy] SHOP_PUBLIC_ORIGIN unset — deriving from Railway: ${publicOrigin}`,
         )
       }
     } else if (!corsRaw) {
       console.warn(
-        '[nexora] CORS_ORIGIN unset and no Railway public domain detected — reflecting request Origin (set CORS_ORIGIN for locked production)',
+        '[tilsy] CORS_ORIGIN unset and no Railway public domain detected — reflecting request Origin (set CORS_ORIGIN for locked production)',
       )
     }
 
@@ -197,7 +197,7 @@ export function loadAppEnv(): AppEnv {
     }
   } else if (isWeakSecret((process.env.JWT_SECRET || '').trim())) {
     console.warn(
-      '[nexora] JWT_SECRET not set — using insecure dev default (set JWT_SECRET in .env)',
+      '[tilsy] JWT_SECRET not set — using insecure dev default (set JWT_SECRET in .env)',
     )
     process.env.JWT_SECRET =
       'nexora-dev-only-change-me-before-production-use-32+'

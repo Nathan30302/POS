@@ -897,7 +897,7 @@ export function InsightsPage() {
         <div className="flex items-center gap-3">
           <IconBadge icon={MessageSquare} tone="royal" />
           <div>
-            <h3 className="font-display text-lg font-bold">Ask NEXORA</h3>
+            <h3 className="font-display text-lg font-bold">Ask Tilsy</h3>
             <p className="text-xs text-ink-soft">
               Plain-language coaching from your real numbers
             </p>

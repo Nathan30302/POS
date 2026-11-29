@@ -28,6 +28,7 @@ type CreditSummary = {
     overdueCount: number
     overdueAmount: number
     overdueDays: number
+    dueSoonCount?: number
   }
   overdue: Array<{
     id: string
@@ -242,8 +243,17 @@ export function CustomersPage() {
             <span className="font-semibold text-ink">credit_sales</span>{' '}
             permission on Sell. Issuance is audited with employee + customer.
             <Link
-              to="/app/checkout"
+              to="/app/credit"
               className="mt-2 block font-semibold text-royal hover:underline"
+            >
+              Open Credit follow-ups
+              {credit.summary.dueSoonCount
+                ? ` · ${credit.summary.dueSoonCount} due soon`
+                : ''}
+            </Link>
+            <Link
+              to="/app/checkout"
+              className="mt-1 block font-semibold text-royal hover:underline"
             >
               Open Sell
             </Link>

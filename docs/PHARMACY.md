@@ -1,4 +1,4 @@
-# NEXORA — Pharmacy support
+# Tilsy — Pharmacy support
 
 Retail and pharmacy share the same Sell / Inventory stack. Pharmacy adds **lots, expiry, FEFO, and Rx notes**.
 

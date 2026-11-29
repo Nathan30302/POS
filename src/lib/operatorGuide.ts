@@ -822,7 +822,7 @@ const GUIDE_CHAPTERS_UNORDERED: GuideChapter[] = [
     purpose:
       'Shop name on every receipt, phone and address under that name, MoMo numbers, look, branches, How to use.',
     voice:
-      'Settings is identity. The Business name is what prints large at the top of every receipt — that is your shop name, not the word NEXORA. Phone and address print under the shop name when you fill them in. MoMo agent numbers show on Sell for customers who pay by mobile money. Themes change how the app looks. Branches create extra locations. Your shops switches if you belong to more than one business. Open How to use anytime for this guide with voice.',
+      'Settings is identity. The Business name is what prints large at the top of every receipt — that is your shop name, not the word Tilsy. Phone and address print under the shop name when you fill them in. MoMo agent numbers show on Sell for customers who pay by mobile money. Themes change how the app looks. Branches create extra locations. Your shops switches if you belong to more than one business. Open How to use anytime for this guide with voice.',
     screens: {
       desktop: '/docs/guide-screens/settings-desktop.png',
       phone: '/docs/guide-screens/settings-phone.png',

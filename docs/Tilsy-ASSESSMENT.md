@@ -1,7 +1,7 @@
-# NEXORA — Repository Assessment
+# Tilsy — Repository Assessment
 
 **Date:** 20 Nov 2026  
-**Scope:** `/Users/mac/POS` (NEXORA Shop OS v0.1.0)  
+**Scope:** `/Users/mac/POS` (Tilsy Shop OS v0.1.0)  
 **Rule:** Do not rebuild. Extend existing Trust / Audit / Money leaks / void-reason foundations. No tax module. No restaurant features.
 
 ---

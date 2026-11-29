@@ -1,4 +1,4 @@
-# NEXORA API + SPA — production image (Fly / Railway / Render)
+# Tilsy API + SPA — production image (Fly / Railway / Render)
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./

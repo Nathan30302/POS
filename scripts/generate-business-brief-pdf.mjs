@@ -1,5 +1,5 @@
 /**
- * NEXORA for business — short one-pager PDF for owners/managers.
+ * Tilsy for business — short one-pager PDF for owners/managers.
  * Run: node scripts/generate-business-brief-pdf.mjs
  */
 import { jsPDF } from 'jspdf'
@@ -11,7 +11,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
 const publicDir = join(root, 'public', 'docs')
 const distDir = join(root, 'dist', 'docs')
-const fileName = 'NEXORA-for-business.pdf'
+const fileName = 'Tilsy-for-business.pdf'
 const publicPath = join(publicDir, fileName)
 
 mkdirSync(publicDir, { recursive: true })
@@ -143,12 +143,12 @@ doc.rect(0, 108, pageW, 3, 'F')
 doc.setFont('helvetica', 'bold')
 doc.setFontSize(11)
 doc.setTextColor(...C.teal)
-doc.text('NEXORA', M, 42)
+doc.text('Tilsy', M, 42)
 
 doc.setFont('helvetica', 'bold')
 doc.setFontSize(22)
 doc.setTextColor(...C.ink)
-doc.text('NEXORA for business owners', M, 68)
+doc.text('Tilsy for business owners', M, 68)
 
 doc.setFont('helvetica', 'normal')
 doc.setFontSize(10.5)
@@ -157,9 +157,9 @@ doc.text('A short introduction to the shop operating system', M, 88)
 
 y = 132
 
-h2('What NEXORA is')
+h2('What Tilsy is')
 body(
-  'NEXORA is a shop operating system. It brings your till, stock, and owner desk into one place so the counter and the back office stay aligned.',
+  'Tilsy is a shop operating system. It brings your till, stock, and owner desk into one place so the counter and the back office stay aligned.',
 )
 body(
   'You sell on Sell. Stock updates as you sell. Owners and managers use Command to see what is moving — and what needs attention. Receipts carry your shop name, not a generic label.',
@@ -167,7 +167,7 @@ body(
 
 h2('Who it is for')
 body(
-  'NEXORA is built for busy counters: retail shops, pharmacies, grocery stores, and multi-branch businesses that need the till to work when the day is loud and the network is not always kind.',
+  'Tilsy is built for busy counters: retail shops, pharmacies, grocery stores, and multi-branch businesses that need the till to work when the day is loud and the network is not always kind.',
 )
 body(
   'If you run one shop or several, and you care that sales, stock, and staff access stay under control, this is for you.',
@@ -183,7 +183,7 @@ bullet('Multi-branch ready.', 'Run more than one location under the same busines
 
 h2('How you use it (day to day)')
 step(1, 'Create a shop — Sign up and register your business.')
-step(2, 'Get approved — A NEXORA admin reviews and activates the shop before the till goes live.')
+step(2, 'Get approved — A Tilsy admin reviews and activates the shop before the till goes live.')
 step(3, 'Set your name — Put your shop name (and contact details) on receipts in Settings.')
 step(4, 'Add products — Build your catalogue so the till knows prices and stock.')
 step(5, 'Sell — Open a shift → scan or pick items → take payment → Complete the sale.')
@@ -199,7 +199,7 @@ h2('Getting started')
 body(
   'Create a shop, sign in when you are ready, or open How to use in the app for the click-by-click guide.',
 )
-soft('NEXORA — Shop OS for counters that need to move fast and stay honest.')
+soft('Tilsy — Shop OS for counters that need to move fast and stay honest.')
 
 // Footer
 doc.setDrawColor(...C.line)
@@ -208,7 +208,7 @@ doc.line(M, pageH - 36, pageW - M, pageH - 36)
 doc.setFont('helvetica', 'normal')
 doc.setFontSize(8)
 doc.setTextColor(...C.muted)
-doc.text('NEXORA Shop OS  ·  For business owners', M, pageH - 22)
+doc.text('Tilsy Shop OS  ·  For business owners', M, pageH - 22)
 doc.text('1', pageW - M, pageH - 22, { align: 'right' })
 
 const buf = Buffer.from(doc.output('arraybuffer'))

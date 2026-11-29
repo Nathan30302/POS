@@ -4,7 +4,7 @@ import { hashPassword } from './auth.js';
 import { DEFAULT_MODULES } from './constants.js';
 
 async function main() {
-  console.log('Seeding NEXORA…');
+  console.log('Seeding Tilsy…');
 
   const adminHash = await hashPassword('NexoraAdmin1!');
   const ownerHash = await hashPassword('DemoOwner1!');
@@ -15,13 +15,13 @@ async function main() {
     where: { email: 'admin@nexora.app' },
     update: {
       passwordHash: adminHash,
-      fullName: 'Nexora Super Admin',
+      fullName: 'Tilsy Super Admin',
       role: 'SUPER_ADMIN',
     },
     create: {
       email: 'admin@nexora.app',
       passwordHash: adminHash,
-      fullName: 'Nexora Super Admin',
+      fullName: 'Tilsy Super Admin',
       role: 'SUPER_ADMIN',
     },
   });
@@ -493,7 +493,7 @@ async function main() {
   }
 
   console.log('\nSeed complete.');
-  console.log('  Platform: admin@nexora.app / NexoraAdmin1!');
+  console.log('  Tilsy Platform: admin@nexora.app / NexoraAdmin1!');
   console.log('  Owner:    owner@demo.shop / DemoOwner1!');
   console.log('  Admin:    admin@demo.shop / DemoAdmin1!');
   console.log('  Cashier:  cashier@demo.shop / DemoCash1!');

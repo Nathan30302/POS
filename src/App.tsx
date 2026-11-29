@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { NexoraShell } from '@/components/layout/NexoraShell'
+import { TilsyShell } from '@/components/layout/TilsyShell'
 import { RequireLotModule } from '@/components/RequireLotModule'
 import { RequirePerm } from '@/components/RequirePerm'
 import { useAuth } from '@/context/AuthContext'
@@ -66,6 +66,11 @@ const InsightsPage = lazy(() =>
 )
 const CustomersPage = lazy(() =>
   import('@/pages/CustomersPage').then((m) => ({ default: m.CustomersPage })),
+)
+const CreditReceivablesPage = lazy(() =>
+  import('@/pages/CreditReceivablesPage').then((m) => ({
+    default: m.CreditReceivablesPage,
+  })),
 )
 const BarcodesPage = lazy(() =>
   import('@/pages/BarcodesPage').then((m) => ({ default: m.BarcodesPage })),
@@ -285,7 +290,7 @@ export default function App() {
         path="/app"
         element={
           <Guard kind="business">
-            <NexoraShell />
+            <TilsyShell />
           </Guard>
         }
       >
@@ -379,6 +384,16 @@ export default function App() {
             <RequirePerm permission="customers">
               <Lazy>
                 <CustomersPage />
+              </Lazy>
+            </RequirePerm>
+          }
+        />
+        <Route
+          path="credit"
+          element={
+            <RequirePerm permission="customers">
+              <Lazy>
+                <CreditReceivablesPage />
               </Lazy>
             </RequirePerm>
           }

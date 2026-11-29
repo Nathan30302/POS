@@ -1,4 +1,4 @@
-# NEXORA — Quick questions for your shop
+# Tilsy — Quick questions for your shop
 
 Please answer these so we can set up the system for you.  
 Short answers are fine. Skip anything you’re unsure about.
@@ -59,4 +59,4 @@ Short answers are fine. Skip anything you’re unsure about.
 
 ---
 
-Thank you — once we have this, we can customise NEXORA to your shop.
+Thank you — once we have this, we can customise Tilsy to your shop.

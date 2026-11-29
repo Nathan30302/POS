@@ -150,7 +150,7 @@ export function LoginPage() {
           <div
             role="alert"
             className={`mt-4 rounded-xl border px-3 py-2.5 text-sm ${
-              /waiting for NEXORA approval|PENDING_APPROVAL|once an admin/i.test(
+              /waiting for Tilsy approval|PENDING_APPROVAL|once an admin/i.test(
                 error,
               )
                 ? 'border-amber-400/30 bg-amber-500/10 text-amber-100'
@@ -158,9 +158,9 @@ export function LoginPage() {
             }`}
           >
             <p>{error}</p>
-            {/waiting for NEXORA approval|once an admin/i.test(error) ? (
+            {/waiting for Tilsy approval|once an admin/i.test(error) ? (
               <p className="mt-2 text-xs text-amber-200/80">
-                After a NEXORA admin Approves your shop, sign in here again —
+                After a Tilsy admin Approves your shop, sign in here again —
                 your password stays the same.
               </p>
             ) : null}

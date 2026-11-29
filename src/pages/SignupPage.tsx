@@ -60,7 +60,7 @@ export function SignupPage() {
       })
       setDoneMsg(
         data.message ||
-          'Shop submitted. Wait for a NEXORA admin to approve you, then sign in.',
+          'Shop submitted. Wait for a Tilsy admin to approve you, then sign in.',
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create account')
@@ -91,7 +91,7 @@ export function SignupPage() {
           <div className="mt-6 space-y-4 rounded-xl border border-[#13B8A6]/35 bg-[#13B8A6]/10 p-4 text-sm text-teal-50">
             <p>{doneMsg}</p>
             <ol className="list-decimal space-y-1 pl-4 text-xs text-teal-100/90">
-              <li>Wait for a NEXORA admin to Approve your shop.</li>
+              <li>Wait for a Tilsy admin to Approve your shop.</li>
               <li>Sign in with the same email and password.</li>
               <li>Follow the on-screen setup guide (branch → products → Sell).</li>
             </ol>

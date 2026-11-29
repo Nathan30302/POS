@@ -236,7 +236,7 @@ export function SaleReceiptPanel({
             </div>
           ) : null}
           <p className="pt-2 text-center text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
-            Powered by NEXORA
+            Powered by Tilsy
           </p>
         </div>
       </div>

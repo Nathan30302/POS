@@ -1,4 +1,4 @@
-# NEXORA — Production deploy runbook
+# Tilsy — Production deploy runbook
 
 **Goal:** Move from LAN/demo (SQLite) to a maintainable production shape without rebuilding the app.
 

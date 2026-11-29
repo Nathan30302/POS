@@ -216,7 +216,7 @@ export function buildReceiptHtml(
       </div>
       ${tenderBlock}
       <p class="thanks">Thank you for shopping with ${escapeHtml(name)}.</p>
-      <p class="powered">Powered by NEXORA</p>
+      <p class="powered">Powered by Tilsy</p>
     </div>
   </div>
   <script>window.onload = () => { window.print(); }</script>
@@ -408,7 +408,7 @@ export async function buildReceiptPdf(
   y += 16
   doc.setFontSize(8)
   doc.setTextColor(148, 163, 184)
-  doc.text('POWERED BY NEXORA', pageW / 2, y, { align: 'center' })
+  doc.text('POWERED BY TILSY', pageW / 2, y, { align: 'center' })
 
   const filename = `${name.replace(/[^\w\-]+/g, '_').slice(0, 40)}-Receipt-${receiptCode(sale)}.pdf`
   const blob = doc.output('blob')

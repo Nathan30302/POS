@@ -80,7 +80,7 @@ const mtnCollection: PaymentProvider = {
         currency: input.currency,
         phone: input.phone,
         externalId: input.clientRef,
-        payerMessage: 'NEXORA payment',
+        payerMessage: 'Tilsy payment',
         payeeNote: input.saleId ? `Sale ${input.saleId.slice(0, 12)}` : 'Shop sale',
       })
       if (result.status === 'failed' || !result.referenceId) {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { History, PackagePlus, PackageOpen } from 'lucide-react'
 import { CsvImportPanel } from '@/components/CsvImportPanel'
@@ -42,10 +42,21 @@ export function ProductsPage() {
     createProduct,
     updateProduct,
     deleteProduct,
-  } = useProducts()
+    search,
+    page,
+    total,
+    totalPages,
+    goToPage,
+    paginate,
+  } = useProducts({ paginate: true, pageSize: 48 })
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
+
+  useEffect(() => {
+    const t = window.setTimeout(() => search(query), 280)
+    return () => window.clearTimeout(t)
+  }, [query, search])
   const [editorOpen, setEditorOpen] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
   const [deleting, setDeleting] = useState<Product | null>(null)
@@ -75,18 +86,10 @@ export function ProductsPage() {
   }
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return products.filter((product) => {
-      const matchesCategory =
-        category === 'All' || product.category === category
-      const matchesQuery =
-        !q ||
-        product.name.toLowerCase().includes(q) ||
-        (product.barcode ?? '').toLowerCase().includes(q) ||
-        (product.sku ?? '').toLowerCase().includes(q)
-      return matchesCategory && matchesQuery
+      return category === 'All' || product.category === category
     })
-  }, [products, query, category])
+  }, [products, category])
 
   const lowStockCount = products.filter(
     (p) => p.stock_quantity <= p.low_stock_threshold,
@@ -277,10 +280,14 @@ export function ProductsPage() {
           </Button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <StatChip value={products.length} label="in catalogue" tone="royal" />
+          <StatChip
+            value={paginate ? total : products.length}
+            label="in catalogue"
+            tone="royal"
+          />
           <StatChip
             value={lowStockCount}
-            label="low stock"
+            label="low stock (page)"
             tone={lowStockCount > 0 ? 'warn' : 'ok'}
           />
         </div>
@@ -357,6 +364,33 @@ export function ProductsPage() {
             })}
           </div>
         )}
+        {paginate && totalPages > 1 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">
+            <p className="text-xs text-ink-soft">
+              Page {page} of {totalPages} · {total} products
+            </p>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                className="min-h-9 px-3 text-xs"
+                disabled={page <= 1 || loading}
+                onClick={() => goToPage(page - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                className="min-h-9 px-3 text-xs"
+                disabled={page >= totalPages || loading}
+                onClick={() => goToPage(page + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {editorOpen && canManageInventory ? (

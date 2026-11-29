@@ -1,4 +1,4 @@
-# NEXORA
+# Tilsy
 
 **Shop operating system** — sell, stock, team, Pulse, and integrity in one multi-tenant app.
 
@@ -50,7 +50,7 @@ See **[docs/DEPLOY.md](./docs/DEPLOY.md)** for Postgres, `CORS_ORIGIN`, `MOMO_WE
 Architecture: **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**  
 Quality assessment: **[docs/QUALITY-ASSESSMENT.md](./docs/QUALITY-ASSESSMENT.md)**  
 Living product status: **[CURRENT-STATE.md](./CURRENT-STATE.md)**  
-Owner guide (PDF): `/docs/NEXORA-Owner-Guide.pdf`
+Owner guide (PDF): `/docs/Tilsy-Owner-Guide.pdf`
 
 ## Notes
 

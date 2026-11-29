@@ -576,7 +576,7 @@ export function OwnerDashboardPage() {
             <Link to="/app/expenses" className="text-royal hover:underline">
               Expenses
             </Link>
-            <Link to="/app/customers" className="text-royal hover:underline">
+            <Link to="/app/credit" className="text-royal hover:underline">
               Credit
               {summary.creditOverdueCount
                 ? ` (${summary.creditOverdueCount} overdue)`

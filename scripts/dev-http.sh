@@ -6,5 +6,5 @@ export WEB_PROTOCOL=http
 # Clear any stuck HTTPS listeners
 lsof -ti:4000,5173 2>/dev/null | xargs kill -9 2>/dev/null || true
 sleep 1
-echo "Starting NEXORA on http://localhost:5173 …"
+echo "Starting Tilsy on http://localhost:5173 …"
 exec npm run dev

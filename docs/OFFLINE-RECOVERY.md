@@ -1,4 +1,4 @@
-# NEXORA — Offline & sync recovery
+# Tilsy — Offline & sync recovery
 
 ## How offline sales work
 

@@ -1,4 +1,4 @@
-# NEXORA — Implementation Checklist
+# Tilsy — Implementation Checklist
 
 ## Architecture (decided)
 
@@ -12,7 +12,7 @@
 - [x] Prisma multi-tenant schema
 - [x] Express API with auth middleware
 - [x] Platform seed (super admin + demo business)
-- [x] NEXORA brand system (light/dark)
+- [x] Tilsy brand system (light/dark)
 - [x] Login + session
 - [x] Master admin shell
 - [x] Business owner shell

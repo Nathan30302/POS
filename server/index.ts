@@ -86,9 +86,34 @@ const uploadsStatic = express.static(path.join(process.cwd(), 'uploads'), {
     }
   },
 })
+
+/** Tenant photos live under /uploads/products/{businessId}/… — block cross-shop reads. */
+function enforceProductUploadTenant(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction,
+) {
+  const parts = String(req.path || '')
+    .replace(/^\/+/, '')
+    .split('/')
+  // path is relative to /uploads mount → products/<bizId>/file
+  if (parts[0] !== 'products' || parts.length < 3) return next()
+  const folderBiz = parts[1]
+  if (!folderBiz || folderBiz.includes('..')) {
+    return res.status(400).json({ error: 'Invalid upload path' })
+  }
+  const auth = (req as import('./middleware.js').AuthedRequest).auth
+  if (!auth) return next()
+  if (auth.kind === 'platform') return next()
+  if (auth.kind === 'business' && auth.businessId === folderBiz) return next()
+  // Legacy flat files (no tenant folder) — allow authenticated shop users
+  if (parts.length === 2) return next()
+  return res.status(403).json({ error: 'Photo belongs to another shop' })
+}
+
 if (env.isProd) {
   // Production: require a valid session (cookie or Bearer) to read uploads
-  app.use('/uploads', requireAuth, uploadsStatic)
+  app.use('/uploads', requireAuth, enforceProductUploadTenant, uploadsStatic)
 } else {
   app.use('/uploads', uploadsStatic)
 }
@@ -105,8 +130,8 @@ app.get('/api/health', async (_req, res) => {
   // Do not expose raw DB error strings to anonymous callers
   res.status(status).json({
     ok: dbOk,
-    service: 'nexora-api',
-    product: 'NEXORA',
+    service: 'tilsy-api',
+    product: 'Tilsy',
     version: '0.1.0',
     phase: 'p6-saas-commercialization',
     env: env.nodeEnv,

@@ -1,6 +1,6 @@
-# NEXORA — Full operator documentation (inside the app)
+# Tilsy — Full operator documentation (inside the app)
 
-This guide documents **the real screens** in NEXORA — laptop and phone.  
+This guide documents **the real screens** in Tilsy — laptop and phone.
 Interactive version with screenshots + voice: **`/guide`** (public) or **`/app/guide`** (signed in).
 
 Screenshots live in `public/docs/guide-screens/` (`*-desktop.png`, `*-phone.png`).
@@ -81,5 +81,5 @@ Each chapter in `/guide` shows the live screenshot, labels every panel, steps, a
 
 ## Related
 
-- Owner narrative PDF: `/docs/NEXORA-Owner-Guide.pdf`  
+- Owner narrative PDF: `/docs/Tilsy-Owner-Guide.pdf`
 - Architecture: `docs/ARCHITECTURE.md`  

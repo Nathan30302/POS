@@ -15,7 +15,7 @@ test.describe('Signup pending + logout', () => {
     await page.getByRole('button', { name: /submit shop for approval/i }).click()
 
     await expect(
-      page.getByText(/must approve|submitted|NEXORA admin/i).first(),
+      page.getByText(/must approve|submitted|Tilsy admin/i).first(),
     ).toBeVisible({ timeout: 15_000 })
     await expect(page).not.toHaveURL(/\/app\//)
   })

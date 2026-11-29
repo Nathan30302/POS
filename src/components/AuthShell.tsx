@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { NexoraMark } from '@/components/NexoraMark'
+import { TilsyMark } from '@/components/TilsyMark'
 import { RealBusinessVideo } from '@/components/RealBusinessVideo'
 
 /** Shared live marketing chrome for login / signup. */
@@ -28,9 +28,9 @@ export function AuthShell({
               to="/"
               className="inline-flex w-fit items-center gap-3 transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0]"
             >
-              <NexoraMark className="h-11 w-11" />
+              <TilsyMark className="h-11 w-11" />
               <span className="font-display text-2xl font-extrabold tracking-[-0.04em]">
-                NEXORA
+                Tilsy
               </span>
             </Link>
             <div className="max-w-md auth-aside-rise">
@@ -67,9 +67,9 @@ export function AuthShell({
             to="/"
             className="mb-8 inline-flex items-center gap-2.5 lg:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0]"
           >
-            <NexoraMark className="h-9 w-9" />
+            <TilsyMark className="h-9 w-9" />
             <span className="font-display text-lg font-extrabold tracking-[-0.04em]">
-              NEXORA
+              Tilsy
             </span>
           </Link>
           <div className="mx-auto w-full max-w-md auth-form-rise">{children}</div>

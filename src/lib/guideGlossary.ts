@@ -1,4 +1,4 @@
-/** Plain-English meanings for words people see in NEXORA. */
+/** Plain-English meanings for words people see in Tilsy. */
 
 export type GlossaryTerm = {
   term: string

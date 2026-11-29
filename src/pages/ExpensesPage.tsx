@@ -189,7 +189,7 @@ export function ExpensesPage() {
       ].join(','),
     )
     downloadCsv(
-      `nexora-expenses-${new Date().toISOString().slice(0, 10)}.csv`,
+      `tilsy-expenses-${new Date().toISOString().slice(0, 10)}.csv`,
       [header.join(','), ...rows].join('\n'),
     )
   }

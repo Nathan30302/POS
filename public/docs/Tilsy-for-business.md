@@ -1,18 +1,18 @@
-# NEXORA for business owners
+# Tilsy for business owners
 
 **A short introduction to the shop operating system**
 
 ---
 
-## What NEXORA is
+## What Tilsy is
 
-NEXORA is a shop operating system. It brings your till, stock, and owner desk into one place so the counter and the back office stay aligned.
+Tilsy is a shop operating system. It brings your till, stock, and owner desk into one place so the counter and the back office stay aligned.
 
 You sell on Sell. Stock updates as you sell. Owners and managers use Command to see what is moving — and what needs attention. Receipts carry your shop name, not a generic label.
 
 ## Who it is for
 
-NEXORA is built for busy counters: retail shops, pharmacies, grocery stores, and multi-branch businesses that need the till to work when the day is loud and the network is not always kind.
+Tilsy is built for busy counters: retail shops, pharmacies, grocery stores, and multi-branch businesses that need the till to work when the day is loud and the network is not always kind.
 
 If you run one shop or several, and you care that sales, stock, and staff access stay under control, this is for you.
 
@@ -33,7 +33,7 @@ If you run one shop or several, and you care that sales, stock, and staff access
 ## How you use it (day to day)
 
 1. **Create a shop** — Sign up and register your business.
-2. **Get approved** — A NEXORA admin reviews and activates the shop before the till goes live.
+2. **Get approved** — A Tilsy admin reviews and activates the shop before the till goes live.
 3. **Set your name** — Put your shop name (and contact details) on receipts in Settings.
 4. **Add products** — Build your catalogue so the till knows prices and stock.
 5. **Sell** — Open a shift → scan or pick items → take payment → Complete the sale.
@@ -46,4 +46,4 @@ Training lives in the product: open **How to use** anytime for a full walkthroug
 
 Create a shop, sign in when you are ready, or open **How to use** in the app for the click-by-click guide.
 
-NEXORA — Shop OS for counters that need to move fast and stay honest.
+Tilsy — Shop OS for counters that need to move fast and stay honest.

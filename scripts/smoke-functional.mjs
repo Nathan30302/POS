@@ -41,7 +41,7 @@ async function section(title, fn) {
 }
 
 async function main() {
-  console.log(`NEXORA functional smoke → ${API}`)
+  console.log(`Tilsy functional smoke → ${API}`)
 
   await section('Health', async () => {
     const h = await req('/health')
@@ -524,10 +524,10 @@ async function main() {
       if (res.status === 200) ok(`GET ${path}`)
       else fail(`GET ${path}`, String(res.status))
     }
-    const pdf = await fetch(`${web}/docs/NEXORA-Owner-Guide.pdf`)
+    const pdf = await fetch(`${web}/docs/Tilsy-Owner-Guide.pdf`)
     const ctype = pdf.headers.get('content-type') || ''
     if (pdf.status === 200 && ctype.includes('pdf')) {
-      ok('GET /docs/NEXORA-Owner-Guide.pdf')
+      ok('GET /docs/Tilsy-Owner-Guide.pdf')
     } else {
       fail('PDF download', `${pdf.status} ${ctype}`)
     }

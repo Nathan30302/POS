@@ -117,7 +117,7 @@ export async function requestToPay(
       partyIdType: 'MSISDN',
       partyId: normalizeMsisdn(input.phone),
     },
-    payerMessage: (input.payerMessage || 'NEXORA shop').slice(0, 100),
+    payerMessage: (input.payerMessage || 'Tilsy shop').slice(0, 100),
     payeeNote: (input.payeeNote || 'Sale payment').slice(0, 100),
   }
 

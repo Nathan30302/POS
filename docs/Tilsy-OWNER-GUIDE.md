@@ -1,15 +1,15 @@
-# NEXORA — How to use (daily guide)
+# Tilsy — How to use (daily guide)
 
 Plain English for owners and cashiers: **what to click**, **what the words mean**, and **what each screen does**.
 
 For real screenshots + voice walkthrough: open **/guide** or **Settings → How to use**.  
-Downloadable PDF: `/docs/NEXORA-Owner-Guide.pdf`.
+Downloadable PDF: `/docs/Tilsy-Owner-Guide.pdf`.
 
 ---
 
 ## 1. The big idea (one minute)
 
-| Room in NEXORA | What it is |
+| Room in Tilsy | What it is |
 |----------------|------------|
 | **Sell** | The till — customers pay here |
 | **Inventory** | The storeroom on screen |
@@ -19,7 +19,7 @@ Downloadable PDF: `/docs/NEXORA-Owner-Guide.pdf`.
 | **Audit / Trust** | Diary that is hard to erase |
 | **Team** | Who has the keys |
 
-A basic POS often only remembers “someone paid.” NEXORA also remembers **who**, **when**, **why** (voids / big discounts), and **what that means for your money**.
+A basic POS often only remembers “someone paid.” Tilsy also remembers **who**, **when**, **why** (voids / big discounts), and **what that means for your money**.
 
 ---
 
@@ -166,7 +166,7 @@ Create **your** shop for real use. Demo is only for trying the product.
 2. **Reason** — voids/discounts leave a sentence in the diary.  
 3. **Pattern** — Trust & Money leaks notice odd rates.
 
-NEXORA makes theft louder and slower — enough for a careful owner.
+Tilsy makes theft louder and slower — enough for a careful owner.
 
 ---
 
@@ -190,4 +190,4 @@ NEXORA makes theft louder and slower — enough for a careful owner.
 
 ---
 
-*NEXORA Shop OS — sell fast, see clearly, keep the shop honest.*
+*Tilsy Shop OS — sell fast, see clearly, keep the shop honest.*

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kill stuck API/Vite and bring NEXORA back on plain HTTP.
+# Kill stuck API/Vite and bring Tilsy back on plain HTTP.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "Stopping listeners on 4000 / 5173…"

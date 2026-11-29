@@ -1,5 +1,5 @@
 /**
- * NEXORA Owner Guide PDF — professional illustrated manual (~50 pages).
+ * Tilsy Owner Guide PDF — professional illustrated manual (~50 pages).
  * Run: node scripts/generate-owner-guide-pdf.mjs
  *
  * Builds HD JPEGs from public/docs/guide-screens/*.png into guide-screens-pdf/.
@@ -21,8 +21,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
 const rawScreensDir = join(root, 'public', 'docs', 'guide-screens')
 const screensDir = join(root, 'public', 'docs', 'guide-screens-pdf')
-const outPath = join(root, 'docs', 'NEXORA-Owner-Guide.pdf')
-const publicPath = join(root, 'public', 'docs', 'NEXORA-Owner-Guide.pdf')
+const outPath = join(root, 'docs', 'Tilsy-Owner-Guide.pdf')
+const publicPath = join(root, 'public', 'docs', 'Tilsy-Owner-Guide.pdf')
 
 /** Always rebuild HD JPEGs at native resolution, quality 92. */
 function rebuildHdScreens() {
@@ -118,7 +118,7 @@ function drawHeader() {
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(8)
   doc.setTextColor(...C.royal)
-  doc.text('NEXORA', M, 22)
+  doc.text('Tilsy', M, 22)
   doc.setFont('helvetica', 'normal')
   doc.setTextColor(...C.muted)
   const right = runningSection
@@ -139,9 +139,9 @@ function drawFooterAll() {
     doc.setFontSize(8)
     doc.setTextColor(...C.muted)
     if (i === 1) {
-      doc.text('NEXORA Shop OS  ·  Owner & Operator Guide', M, FOOTER_Y)
+      doc.text('Tilsy Shop OS  ·  Owner & Operator Guide', M, FOOTER_Y)
     } else {
-      doc.text('NEXORA Shop OS  ·  How to use', M, FOOTER_Y)
+      doc.text('Tilsy Shop OS  ·  How to use', M, FOOTER_Y)
       doc.text(`${i}`, pageW - M, FOOTER_Y, { align: 'right' })
     }
   }
@@ -334,7 +334,7 @@ function shotDesktop(file, caption) {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
   doc.setTextColor(...C.soft)
-  doc.text(caption || 'Laptop · real NEXORA screen', M + framePad, y + framePad + imgH + 14)
+  doc.text(caption || 'Laptop · real Tilsy screen', M + framePad, y + framePad + imgH + 14)
   y += frameH + 14
 }
 
@@ -362,7 +362,7 @@ function shotPhone(file, caption) {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
   doc.setTextColor(...C.soft)
-  doc.text(caption || 'Phone · real NEXORA screen', pageW / 2, y + framePad + phoneH + 14, {
+  doc.text(caption || 'Phone · real Tilsy screen', pageW / 2, y + framePad + phoneH + 14, {
     align: 'center',
   })
   y += frameH + 14
@@ -724,7 +724,7 @@ doc.rect(0, pageH - 140, pageW, 140, 'F')
 doc.setFont('helvetica', 'bold')
 doc.setFontSize(12)
 doc.setTextColor(147, 197, 253)
-doc.text('NEXORA SHOP OS', M + 8, 160)
+doc.text('TILSY SHOP OS', M + 8, 160)
 doc.setFontSize(36)
 doc.setTextColor(...C.white)
 doc.text('Owner & Operator', M + 8, 210)
@@ -747,7 +747,7 @@ markToc('How to read this guide', 1)
 labelChip('Welcome')
 h1('How to read this guide')
 body(
-  'This manual is designed to sit next to the till or on a manager’s phone. It uses real pictures of NEXORA, plain word meanings, and numbered clicks — not vague overviews.',
+  'This manual is designed to sit next to the till or on a manager’s phone. It uses real pictures of Tilsy, plain word meanings, and numbered clicks — not vague overviews.',
 )
 h3('Four parts')
 bullet('Part A — Big idea and one full day, click by click.')
@@ -760,7 +760,7 @@ numbered(2, 'Open Settings → How to use → play Voice on “Your day”.')
 numbered(3, 'Do one Open shift → Complete → Close shift on Sell.')
 numbered(4, 'Show Command → Money leaks once so they respect the diary.')
 callout(
-  'Screenshots in this PDF are real NEXORA captures at full resolution. Your numbers will differ — the buttons and words are the same.',
+  'Screenshots in this PDF are real Tilsy captures at full resolution. Your numbers will differ — the buttons and words are the same.',
   'blue',
 )
 
@@ -814,7 +814,7 @@ y += 8
 callout('Tip: use the PDF search (Ctrl/Cmd + F) for words like “Open shift” or “Void”.', 'blue')
 
 // ——— PART A ———
-partDivider('Part A', 'Big idea & your day', 'What NEXORA is, and exactly what to click from morning open to evening close.')
+partDivider('Part A', 'Big idea & your day', 'What Tilsy is, and exactly what to click from morning open to evening close.')
 
 newPage()
 setRunning('Part A', 'The big idea')
@@ -822,7 +822,7 @@ markToc('A1. The big idea', 1)
 labelChip('A1')
 h1('The big idea')
 body(
-  'Imagine your shop as a small house. NEXORA is not only a cash register — it is a shop operating system.',
+  'Imagine your shop as a small house. Tilsy is not only a cash register — it is a shop operating system.',
 )
 const rooms = [
   ['Sell', 'Front door — customers pay here'],
@@ -848,7 +848,7 @@ for (const [name, meaning] of rooms) {
 }
 y += 6
 callout(
-  'A basic POS often only remembers “someone paid.” NEXORA also remembers who, when, why (voids and big discounts), and what that means for your money.',
+  'A basic POS often only remembers “someone paid.” Tilsy also remembers who, when, why (voids and big discounts), and what that means for your money.',
 )
 
 newPage()
@@ -968,7 +968,7 @@ numbered(2, 'Laptop photo — full HD capture of the real UI.')
 numbered(3, 'Phone photo — same screen on a handset.')
 numbered(4, 'Words on screen — labels → plain meanings.')
 numbered(5, 'What to click — numbered steps for a first week.')
-callout('Your products and numbers will look different. The buttons and words match production NEXORA.', 'blue')
+callout('Your products and numbers will look different. The buttons and words match production Tilsy.', 'blue')
 
 const MODULE_ORDER = [
   'sell',
@@ -1044,7 +1044,7 @@ body(
 )
 h3('Platform admin')
 body(
-  'NEXORA staff. Land on /platform. Approve or reject shops, suspend, change plans, record payments.',
+  'Tilsy staff. Land on /platform. Approve or reject shops, suspend, change plans, record payments.',
 )
 callout(
   'Picture: shop owners live in one house. Platform admins are the city office that stamps permits — and can lock a house if needed.',
@@ -1084,7 +1084,7 @@ setRunning('Part D', 'Security')
 markToc('D4. Three security locks', 1)
 labelChip('D4')
 h1('Security — three locks')
-body('NEXORA cannot stop every thief alone. It makes theft louder and slower.')
+body('Tilsy cannot stop every thief alone. It makes theft louder and slower.')
 h3('1 · Permission')
 body('Not everyone can void, discount heavily, or open Audit. Set this on Team. Cashiers often need Sell only.')
 h3('2 · Reason')
@@ -1186,7 +1186,7 @@ bullet('Alarm: Command → Critical / Trust → Audit')
 bullet('End of day: Close shift → count → owner glance')
 
 rule()
-soft('NEXORA Shop OS — sell fast, see clearly, keep the shop honest.')
+soft('Tilsy Shop OS — sell fast, see clearly, keep the shop honest.')
 soft('Voice + live pictures in the app: /guide or Settings → How to use.')
 
 // Closing page
@@ -1210,7 +1210,7 @@ y += 20
 doc.setFont('helvetica', 'bold')
 doc.setFontSize(12)
 doc.setTextColor(...C.royalDeep)
-doc.text('NEXORA Shop OS', M, y)
+doc.text('Tilsy Shop OS', M, y)
 y += 16
 doc.setFont('helvetica', 'normal')
 doc.setFontSize(10)

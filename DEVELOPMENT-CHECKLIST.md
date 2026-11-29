@@ -1,4 +1,4 @@
-# NEXORA development checklist
+# Tilsy development checklist
 
 Legend: `[x]` done · `[~]` partial · `[ ]` pending · `[!]` blocked
 

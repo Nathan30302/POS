@@ -199,7 +199,7 @@ export function SalesPage() {
 
   function exportCsv() {
     downloadCsv(
-      `nexora-sales-${new Date().toISOString().slice(0, 10)}.csv`,
+      `tilsy-sales-${new Date().toISOString().slice(0, 10)}.csv`,
       salesToCsv(filtered),
     )
     push('CSV downloaded', 'ok')

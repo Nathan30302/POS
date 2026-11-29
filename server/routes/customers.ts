@@ -1,6 +1,13 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import {
+  allocateCreditPayment,
+  creditFollowUpQueue,
+  parseDueAt,
+  remainingOf,
+  remindOverdueCredit,
+} from '../creditNotes.js'
+import {
   requireAuth,
   requireAnyPermission,
   requireBusinessMember,
@@ -53,48 +60,53 @@ customersRouter.get(
       Date.now() - CREDIT_OVERDUE_DAYS * 24 * 60 * 60 * 1000,
     )
 
-    const [withBalance, creditSales, recentPayments] = await Promise.all([
-      prisma.customer.findMany({
-        where: { businessId, active: true, balance: { gt: 0 } },
-        orderBy: { balance: 'desc' },
-        take: 100,
-        select: {
-          id: true,
-          fullName: true,
-          phone: true,
-          creditLimit: true,
-          balance: true,
-          updatedAt: true,
-        },
-      }),
-      prisma.sale.findMany({
-        where: {
-          businessId,
-          paymentMethod: 'CREDIT',
-          status: 'COMPLETED',
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 200,
-        select: {
-          id: true,
-          total: true,
-          createdAt: true,
-          customerId: true,
-          receiptNo: true,
-          soldBy: { select: { fullName: true } },
-          customer: { select: { id: true, fullName: true } },
-        },
-      }),
-      prisma.customerPayment.findMany({
-        where: { businessId },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-        include: {
-          customer: { select: { id: true, fullName: true } },
-          recordedBy: { select: { fullName: true } },
-        },
-      }),
-    ])
+    const [withBalance, creditSales, recentPayments, followUp] =
+      await Promise.all([
+        prisma.customer.findMany({
+          where: { businessId, active: true, balance: { gt: 0 } },
+          orderBy: { balance: 'desc' },
+          take: 100,
+          select: {
+            id: true,
+            fullName: true,
+            phone: true,
+            creditLimit: true,
+            balance: true,
+            updatedAt: true,
+          },
+        }),
+        prisma.sale.findMany({
+          where: {
+            businessId,
+            paymentMethod: 'CREDIT',
+            status: 'COMPLETED',
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 200,
+          select: {
+            id: true,
+            total: true,
+            createdAt: true,
+            customerId: true,
+            receiptNo: true,
+            soldBy: { select: { fullName: true } },
+            customer: { select: { id: true, fullName: true } },
+            creditNote: {
+              select: { id: true, dueAt: true, status: true, amountPaid: true },
+            },
+          },
+        }),
+        prisma.customerPayment.findMany({
+          where: { businessId },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+          include: {
+            customer: { select: { id: true, fullName: true } },
+            recordedBy: { select: { fullName: true } },
+          },
+        }),
+        creditFollowUpQueue(businessId),
+      ])
 
     const oldestCreditByCustomer = new Map<string, Date>()
     for (const sale of creditSales) {
@@ -105,9 +117,15 @@ customersRouter.get(
       }
     }
 
+    const overdueNoteCustomers = new Set(
+      followUp.overdue.map((n) => n.customer.id),
+    )
+
     const outstanding = withBalance.map((c) => {
       const oldest = oldestCreditByCustomer.get(c.id)
-      const overdue = Boolean(oldest && oldest < overdueBefore)
+      const overdue =
+        overdueNoteCustomers.has(c.id) ||
+        Boolean(oldest && oldest < overdueBefore)
       return {
         ...c,
         oldestCreditAt: oldest || null,
@@ -123,14 +141,20 @@ customersRouter.get(
       summary: {
         customersWithBalance: outstanding.length,
         totalOutstanding: Number(totalOutstanding.toFixed(2)),
-        overdueCount: overdue.length,
+        overdueCount: Math.max(overdue.length, followUp.summary.overdueCount),
         overdueAmount: Number(
-          overdue.reduce((s, c) => s + c.balance, 0).toFixed(2),
+          Math.max(
+            overdue.reduce((s, c) => s + c.balance, 0),
+            followUp.summary.overdueAmount,
+          ).toFixed(2),
         ),
         overdueDays: CREDIT_OVERDUE_DAYS,
+        dueSoonCount: followUp.summary.dueSoonCount,
+        openNotes: followUp.summary.openCount,
       },
       outstanding,
       overdue,
+      followUp: followUp.summary,
       recentCreditSales: creditSales.slice(0, 30).map((s) => ({
         id: s.id,
         total: s.total,
@@ -138,6 +162,8 @@ customersRouter.get(
         receiptNo: s.receiptNo,
         customer: s.customer,
         cashier: s.soldBy?.fullName || null,
+        dueAt: s.creditNote?.dueAt || null,
+        creditStatus: s.creditNote?.status || null,
       })),
       recentPayments: recentPayments.map((p) => ({
         id: p.id,
@@ -148,6 +174,75 @@ customersRouter.get(
         customer: p.customer,
         recordedBy: p.recordedBy?.fullName || null,
       })),
+    })
+  },
+)
+
+/** Follow-up queue: overdue / due soon / upcoming credit notes. */
+customersRouter.get(
+  '/credit-followup',
+  requireAnyPermission('customers', 'ledger'),
+  async (req: AuthedRequest, res) => {
+    const queue = await creditFollowUpQueue(req.businessId!)
+    res.json(queue)
+  },
+)
+
+/** Push inbox alerts for overdue credit (managers). */
+customersRouter.post(
+  '/credit-remind',
+  requireAnyPermission('customers', 'ledger'),
+  async (req: AuthedRequest, res) => {
+    const result = await remindOverdueCredit(req.businessId!)
+    res.json(result)
+  },
+)
+
+/** Update due date / notes on an open credit note. */
+customersRouter.patch(
+  '/credit-notes/:id',
+  requirePermission('customers'),
+  async (req: AuthedRequest, res) => {
+    const body = z
+      .object({
+        dueAt: z.string().max(40).optional(),
+        notes: z.string().max(500).nullable().optional(),
+      })
+      .safeParse(req.body)
+    if (!body.success) return res.status(400).json({ error: 'Invalid update' })
+
+    const existing = await prisma.creditNote.findFirst({
+      where: {
+        id: req.params.id,
+        businessId: req.businessId!,
+        status: { in: ['OPEN', 'PARTIAL'] },
+      },
+    })
+    if (!existing) return res.status(404).json({ error: 'Credit note not found' })
+
+    const note = await prisma.creditNote.update({
+      where: { id: existing.id },
+      data: {
+        dueAt:
+          body.data.dueAt !== undefined
+            ? parseDueAt(body.data.dueAt)
+            : existing.dueAt,
+        notes:
+          body.data.notes === undefined
+            ? existing.notes
+            : body.data.notes?.trim() || null,
+      },
+      include: {
+        customer: {
+          select: { id: true, fullName: true, phone: true, balance: true },
+        },
+      },
+    })
+    res.json({
+      note: {
+        ...note,
+        remaining: remainingOf(note),
+      },
     })
   },
 )
@@ -335,13 +430,18 @@ customersRouter.post(
             recordedById: req.auth!.sub,
           },
         })
+        const allocations = await allocateCreditPayment(tx, {
+          businessId,
+          customerId: customer.id,
+          amount,
+        })
         const updated = await tx.customer.update({
           where: { id: customer.id },
           data: {
             balance: Number((customer.balance - amount).toFixed(2)),
           },
         })
-        return { payment, customer: updated }
+        return { payment, customer: updated, allocations }
       })
 
       await writeAudit('customer.credit_payment', {

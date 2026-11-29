@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backup Postgres NEXORA database (pg_dump).
+# Backup Postgres Tilsy database (pg_dump).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 URL="${DATABASE_URL:-}"

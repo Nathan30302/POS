@@ -6,6 +6,7 @@ import {
   Boxes,
   ClipboardList,
   Grid2X2,
+  HandCoins,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -27,10 +28,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertsInbox } from '@/components/AlertsInbox'
 import { BranchSwitcher } from '@/components/BranchSwitcher'
 import { LiveAmbient } from '@/components/LiveSkyScene'
-import { NexoraMark } from '@/components/NexoraMark'
+import { TilsyMark } from '@/components/TilsyMark'
 import { OnlineStatus } from '@/components/OnlineStatus'
 import { SetupGuideBanner } from '@/components/SetupGuideBanner'
 import { useAuth } from '@/context/AuthContext'
+import { api } from '@/lib/api'
 import { OfflineSyncProvider } from '@/context/OfflineSyncContext'
 import {
   hasLotModule,
@@ -89,6 +91,7 @@ const links: NavLinkItem[] = [
   { to: '/app/sales', label: 'Ledger', short: 'Sales', icon: Receipt, permission: 'ledger', module: 'always' },
   { to: '/app/expenses', label: 'Expenses', icon: Wallet, permission: 'expenses', module: 'finance' },
   { to: '/app/customers', label: 'Customers', icon: Users, permission: 'customers', module: 'crm' },
+  { to: '/app/credit', label: 'Credit', short: 'Credit', icon: HandCoins, permission: 'customers', module: 'crm' },
   { to: '/app/insights', label: 'Pulse', icon: Sparkles, permission: 'pulse', module: 'intelligence' },
   { to: '/app/barcodes', label: 'Labels', icon: Boxes, permission: 'labels', module: 'labels' },
   { to: '/app/team', label: 'Team', icon: Shield, permission: 'team', module: 'employees' },
@@ -98,7 +101,7 @@ const links: NavLinkItem[] = [
   { to: '/app/settings', label: 'Settings', short: 'Setup', icon: Settings, permission: null, module: 'always' },
 ]
 
-export function NexoraShell() {
+export function TilsyShell() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -108,6 +111,7 @@ export function NexoraShell() {
   const [ambientOn, setAmbientOn] = useState(getAmbientEnabled())
   const [now, setNow] = useState(() => new Date())
   const [moreOpen, setMoreOpen] = useState(false)
+  const [creditOverdue, setCreditOverdue] = useState(0)
 
   useEffect(() => {
     applyAllPreferences()
@@ -116,6 +120,26 @@ export function NexoraShell() {
     setThemePref(getThemePreference())
     setLiveOn(isLiveTheme())
   }, [])
+
+  useEffect(() => {
+    if (!hasPermission(user?.permissions, user?.role, 'customers')) return
+    let cancelled = false
+    const load = () => {
+      void api<{ summary: { overdueCount: number } }>(
+        '/customers/credit-followup',
+      )
+        .then((d) => {
+          if (!cancelled) setCreditOverdue(d.summary.overdueCount || 0)
+        })
+        .catch(() => undefined)
+    }
+    load()
+    const id = window.setInterval(load, 120_000)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
+  }, [user?.permissions, user?.role, location.pathname])
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30000)
@@ -249,10 +273,10 @@ export function NexoraShell() {
           {/* Mobile top bar */}
           <header className="nx-chrome-blur sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line/70 bg-card/95 px-3 py-2.5 backdrop-blur-xl sm:px-4 sm:py-3 lg:hidden pt-[max(0.65rem,env(safe-area-inset-top))]">
             <div className="flex min-w-0 items-center gap-2.5">
-              <NexoraMark className="h-9 w-9 shrink-0" />
+              <TilsyMark className="h-9 w-9 shrink-0" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold tracking-tight text-ink">
-                  {user?.businessName || 'NEXORA'}
+                  {user?.businessName || 'Tilsy'}
                 </p>
                 <p className="truncate text-[11px] text-ink-soft">
                   {ROLE_LABELS[user?.role || ''] || user?.role}
@@ -277,10 +301,10 @@ export function NexoraShell() {
           <aside className="nx-chrome-blur hidden h-full min-h-0 flex-col overflow-hidden border-r border-line/70 bg-card/95 backdrop-blur-xl lg:flex">
             <div className="shrink-0 px-4 py-4 sm:px-5">
               <div className="flex items-center gap-3">
-                <NexoraMark className="h-10 w-10 shrink-0" />
+                <TilsyMark className="h-10 w-10 shrink-0" />
                 <div>
                   <p className="font-display text-sm font-bold tracking-wide text-ink">
-                    NEXORA
+                    Tilsy
                   </p>
                   <p className="text-[11px] text-ink-soft">Shop operating system</p>
                 </div>
@@ -308,7 +332,12 @@ export function NexoraShell() {
                     }
                   >
                     <Icon className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
-                    {link.label}
+                    <span className="min-w-0 flex-1 truncate">{link.label}</span>
+                    {link.to === '/app/credit' && creditOverdue > 0 ? (
+                      <span className="ml-auto rounded-full bg-danger px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {creditOverdue > 9 ? '9+' : creditOverdue}
+                      </span>
+                    ) : null}
                   </NavLink>
                 )
               })}
@@ -546,8 +575,13 @@ export function NexoraShell() {
                           strokeWidth={2.1}
                           aria-hidden
                         />
-                        <span className="line-clamp-2 max-w-full px-0.5 text-[11px] font-semibold leading-tight">
+                        <span className="relative line-clamp-2 max-w-full px-0.5 text-[11px] font-semibold leading-tight">
                           {link.label}
+                          {link.to === '/app/credit' && creditOverdue > 0 ? (
+                            <span className="absolute -right-2 -top-2 rounded-full bg-danger px-1 text-[9px] font-bold text-white">
+                              {creditOverdue > 9 ? '9+' : creditOverdue}
+                            </span>
+                          ) : null}
                         </span>
                       </button>
                     )

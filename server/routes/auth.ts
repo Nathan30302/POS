@@ -146,7 +146,7 @@ authRouter.post(
       return res.status(201).json({
         pendingApproval: true,
         businessName: result.business.name,
-        message: `“${result.business.name}” was submitted. A NEXORA admin must approve it before you can sign in.`,
+        message: `“${result.business.name}” was submitted. A Tilsy admin must approve it before you can sign in.`,
       })
     } catch (err) {
       console.error('[auth.register]', err)

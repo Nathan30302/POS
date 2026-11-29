@@ -8,7 +8,7 @@ import {
   Sun,
   X,
 } from 'lucide-react'
-import { NexoraMark } from '@/components/NexoraMark'
+import { TilsyMark } from '@/components/TilsyMark'
 import { RealBusinessVideo } from '@/components/RealBusinessVideo'
 import {
   DayLiveStage,
@@ -51,7 +51,7 @@ function setLandingTheme(theme: LandingTheme) {
 const navAnchors = [
   { href: '#home', label: 'Home' },
   { href: '#how', label: 'How it works' },
-  { href: '#why', label: 'Why NEXORA' },
+  { href: '#why', label: 'Why Tilsy' },
   { href: '#trade', label: 'For your trade' },
   { href: '#faq', label: 'FAQ' },
   { href: '#contact', label: 'Contact' },
@@ -136,7 +136,7 @@ const journey = [
   {
     n: '02',
     title: 'Get approved',
-    body: 'A NEXORA admin confirms the shop before the till goes live — so every live workspace is intentional, not abandoned sandboxes.',
+    body: 'A Tilsy admin confirms the shop before the till goes live — so every live workspace is intentional, not abandoned sandboxes.',
   },
   {
     n: '03',
@@ -264,8 +264,8 @@ type FaqCat = 'product' | 'day' | 'team' | 'start'
 const faqs: Array<{ cat: FaqCat; q: string; a: string }> = [
   {
     cat: 'product',
-    q: 'What is NEXORA?',
-    a: 'NEXORA is a shop operating system — till, stock, ledger, customers, expenses, and an owner desk in one workspace. Cashiers and managers share a live catalogue, so a sale on the floor and a count in the back stay on the same numbers.',
+    q: 'What is Tilsy?',
+    a: 'Tilsy is a shop operating system — till, stock, ledger, customers, expenses, and an owner desk in one workspace. Cashiers and managers share a live catalogue, so a sale on the floor and a count in the back stay on the same numbers.',
   },
   {
     cat: 'product',
@@ -305,7 +305,7 @@ const faqs: Array<{ cat: FaqCat; q: string; a: string }> = [
   {
     cat: 'start',
     q: 'How do I get started?',
-    a: 'Create a shop on signup, then a NEXORA admin approves it before the till goes live. After approval, sign in, set the shop name on receipts, invite staff, and open Sell. The public How to use guide walks a full day on the real screens — and you can listen to it.',
+    a: 'Create a shop on signup, then a Tilsy admin approves it before the till goes live. After approval, sign in, set the shop name on receipts, invite staff, and open Sell. The public How to use guide walks a full day on the real screens — and you can listen to it.',
   },
   {
     cat: 'start',
@@ -344,7 +344,7 @@ function LandingFaq() {
           Straight answers before you open the counter.
         </h2>
         <p className="nx-lede">
-          What NEXORA is, who it fits, and how a normal shop day runs. Expand a
+          What Tilsy is, who it fits, and how a normal shop day runs. Expand a
           question — or open How to use for the full click-by-click guide.
         </p>
 
@@ -495,11 +495,11 @@ export function LandingPage() {
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2"
-            aria-label="NEXORA home"
+            aria-label="Tilsy home"
           >
-            <NexoraMark className="h-8 w-8 sm:h-9 sm:w-9" />
+            <TilsyMark className="h-8 w-8 sm:h-9 sm:w-9" />
             <span className="nx-display hidden text-[0.95rem] font-extrabold tracking-[-0.04em] min-[380px]:inline sm:text-lg">
-              NEXORA
+              Tilsy
             </span>
           </Link>
 
@@ -640,8 +640,8 @@ export function LandingPage() {
             </div>
 
             <div className="nx-hero-brand">
-              <NexoraMark className="mb-1 h-11 w-11 shrink-0 sm:h-14 sm:w-14 lg:h-16 lg:w-16" />
-              <h1 className="nx-hero-name">NEXORA</h1>
+              <TilsyMark className="mb-1 h-11 w-11 shrink-0 sm:h-14 sm:w-14 lg:h-16 lg:w-16" />
+              <h1 className="nx-hero-name">Tilsy</h1>
             </div>
             <span className="nx-hero-rule" />
 
@@ -744,7 +744,7 @@ export function LandingPage() {
           <div className="nx-why-grid">
             <div className="nx-why-copy">
               <p>
-                NEXORA is a shop operating system for businesses that sell all
+                Tilsy is a shop operating system for businesses that sell all
                 day across Africa’s busy counters — and anywhere the queue does
                 not wait for software. One workspace runs the till, the stock,
                 the ledger, the customers, the expenses, and the owner desk.
@@ -850,7 +850,7 @@ export function LandingPage() {
             <div>
               <div
                 role="tablist"
-                aria-label="A shop day on NEXORA"
+                aria-label="A shop day on Tilsy"
                 className="nx-day-tabs"
               >
                 {day.map((item) => {
@@ -1006,7 +1006,7 @@ export function LandingPage() {
           <p className="nx-eyebrow">On the floor</p>
           <h2 className="nx-h2">The queue does not wait for software.</h2>
           <p className="nx-lede">
-            People are already at the belt. NEXORA is built for that minute:
+            People are already at the belt. Tilsy is built for that minute:
             scan, pay, finish, next. The owner’s questions happen after the
             receipt, not in the middle of it.
           </p>
@@ -1040,7 +1040,7 @@ export function LandingPage() {
             <div className="max-w-xl">
               <p className="nx-close-title">Open the counter.</p>
               <p className="nx-lede">
-                Create a shop, then a NEXORA admin approves it. Sign in and
+                Create a shop, then a Tilsy admin approves it. Sign in and
                 Sell. The owner guide walks a full day on the real screens —
                 and you can listen to it.
               </p>
@@ -1066,8 +1066,8 @@ export function LandingPage() {
           <div className="nx-footer-grid">
             <div>
               <div className="flex items-center gap-2">
-                <NexoraMark className="h-8 w-8" />
-                <p className="nx-footer-brand">NEXORA</p>
+                <TilsyMark className="h-8 w-8" />
+                <p className="nx-footer-brand">Tilsy</p>
               </div>
               <p className="nx-footer-blurb">
                 Shop OS — sell, stock, and integrity for busy counters.
@@ -1103,7 +1103,7 @@ export function LandingPage() {
                   <Link to="/guide">How to use</Link>
                 </li>
                 <li>
-                  <a href="/docs/NEXORA-for-business.pdf" download>
+                  <a href="/docs/Tilsy-for-business.pdf" download>
                     For business owners
                   </a>
                 </li>
@@ -1113,7 +1113,7 @@ export function LandingPage() {
               <h4>Contact</h4>
               <ul>
                 <li>
-                  <a href="mailto:hello@nexora.shop">hello@nexora.shop</a>
+                  <a href="mailto:hello@tilsy.shop">hello@tilsy.shop</a>
                 </li>
                 <li>
                   <a href="#home">Back to top</a>
@@ -1122,7 +1122,7 @@ export function LandingPage() {
             </div>
           </div>
           <div className="nx-footer-bottom">
-            <p>© {new Date().getFullYear()} NEXORA · Shop OS</p>
+            <p>© {new Date().getFullYear()} Tilsy · Shop OS</p>
             <p className="mt-1">
               Floor footage: Pexels — Kiwi and Camera, Travel Oyo. Pexels
               License.

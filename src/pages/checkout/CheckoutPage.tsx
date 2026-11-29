@@ -127,6 +127,11 @@ export function CheckoutPage() {
   const [customerBalance, setCustomerBalance] = useState(0)
   const [customerCreditLimit, setCustomerCreditLimit] = useState(0)
   const [customerBusy, setCustomerBusy] = useState(false)
+  const [creditDueAt, setCreditDueAt] = useState(() => {
+    const d = new Date()
+    d.setDate(d.getDate() + 7)
+    return d.toISOString().slice(0, 10)
+  })
   const {
     online,
     queue,
@@ -923,6 +928,9 @@ export function CheckoutPage() {
               : undefined,
           paymentMethod: paymentApi,
           notes,
+          ...(paymentMethod === 'credit' && creditDueAt
+            ? { creditDueAt }
+            : {}),
         }),
       })
       setManagerPin('')
@@ -1597,13 +1605,26 @@ export function CheckoutPage() {
               ))}
             </div>
             {paymentMethod === 'credit' ? (
-              <p className="mt-2 text-xs text-ink-soft">
-                Credit requires a customer with available limit. Audited with
-                cashier + customer.
-                {customerId
-                  ? ` Available ${formatZMW(Math.max(0, customerCreditLimit - customerBalance))}.`
-                  : ' Look up customer by phone first.'}
-              </p>
+              <div className="mt-2 space-y-2">
+                <p className="text-xs text-ink-soft">
+                  Credit requires a customer with available limit. Audited with
+                  cashier + customer.
+                  {customerId
+                    ? ` Available ${formatZMW(Math.max(0, customerCreditLimit - customerBalance))}.`
+                    : ' Look up customer by phone first.'}
+                </p>
+                <label className="block text-xs">
+                  <span className="mb-1 block font-medium text-ink-soft">
+                    Follow-up / due date
+                  </span>
+                  <input
+                    type="date"
+                    value={creditDueAt}
+                    onChange={(e) => setCreditDueAt(e.target.value)}
+                    className="nx-field min-h-10 w-full text-sm"
+                  />
+                </label>
+              </div>
             ) : null}
           </div>
 

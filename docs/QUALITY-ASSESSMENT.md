@@ -1,11 +1,11 @@
-# NEXORA — Final quality assessment (Phases 1–6)
+# Tilsy — Final quality assessment (Phases 1–6)
 
 **Date:** 23 Nov 2026  
 **Scope:** Original production-grade quality prompt → Waves 1–5 + gap closure.
 
 ## Summary
 
-NEXORA remains a sell-first multi-tenant shop OS. All Critical/High audit items from the original roadmap are addressed. Remaining items are optional polish (deeper page splits, broader e2e), not production blockers.
+Tilsy remains a sell-first multi-tenant shop OS. All Critical/High audit items from the original roadmap are addressed. Remaining items are optional polish (deeper page splits, broader e2e), not production blockers.
 
 ## Verification
 

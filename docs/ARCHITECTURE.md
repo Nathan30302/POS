@@ -1,8 +1,8 @@
-# NEXORA — Architecture overview
+# Tilsy — Architecture overview
 
 ## System shape
 
-NEXORA is a **multi-tenant shop operating system**: one Express API + Prisma database, one React SPA, many isolated businesses.
+Tilsy is a **multi-tenant shop operating system**: one Express API + Prisma database, one React SPA, many isolated businesses.
 
 ```
 Browser (Vite SPA) ──/api proxy──► Express 5 API ──► Prisma ──► SQLite | PostgreSQL
@@ -51,5 +51,5 @@ Almost all business routes use `requireBusinessMember` and query with `where: { 
 ## Further reading
 
 - Deploy: [DEPLOY.md](./DEPLOY.md)
-- Owner guide: [NEXORA-OWNER-GUIDE.md](./NEXORA-OWNER-GUIDE.md)
+- Owner guide: [Tilsy-OWNER-GUIDE.md](./Tilsy-OWNER-GUIDE.md)
 - Product state: [../CURRENT-STATE.md](../CURRENT-STATE.md)

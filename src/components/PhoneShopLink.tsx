@@ -18,7 +18,7 @@ function isPhoneUa() {
 }
 
 /**
- * Laptop-only: Wi‑Fi / HTTPS shop URL + QR so staff open NEXORA on a phone.
+ * Laptop-only: Wi‑Fi / HTTPS shop URL + QR so staff open Tilsy on a phone.
  * Hidden entirely when already on a phone.
  */
 export function PhoneShopLink({
