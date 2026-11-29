@@ -145,6 +145,10 @@ export function SaleReceiptPanel({
       {/* Mini receipt preview — mirrors print/PDF branding */}
       <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
         <div className="border-b-2 border-ink px-4 py-4 text-center">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-ink-soft">
+            <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-br from-royal to-teal" />
+            Tilsy receipt
+          </p>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-soft">
             Sale receipt
           </p>

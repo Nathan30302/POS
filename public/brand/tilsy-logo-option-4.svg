@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Tilsy logo option 4">
+  <rect width="720" height="240" rx="32" fill="#F3F4F6"/>
+  <g transform="translate(48 40)">
+    <rect x="0" y="0" width="136" height="136" rx="32" fill="#111827"/>
+    <path fill="#EEF2F7" d="M30 35c0-5.523 4.477-10 10-10h56c5.523 0 10 4.477 10 10v7c0 5.523-4.477 10-10 10H76v45c0 8.837-7.163 16-16 16h-4V52H40c-5.523 0-10-4.477-10-10v-7z"/>
+    <path fill="#14B8A6" d="M82 88h28c7.732 0 14 6.268 14 14v2l-18 18H82V88z"/>
+    <rect x="102" y="36" width="12" height="12" rx="3" fill="#14B8A6"/>
+  </g>
+  <g fill="#111827">
+    <text x="226" y="118" font-family="Inter, Manrope, system-ui, sans-serif" font-size="80" font-weight="800" letter-spacing="-0.065em">Tilsy</text>
+    <text x="230" y="152" font-family="Inter, Manrope, system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="0.22em" opacity="0.68">APP ICON FIRST SYSTEM</text>
+  </g>
+</svg>

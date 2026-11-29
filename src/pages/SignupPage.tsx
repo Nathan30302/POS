@@ -76,8 +76,11 @@ export function SignupPage() {
     >
       <form
         onSubmit={onSubmit}
-        className="rounded-[1.25rem] border border-white/10 bg-[#0c1528]/88 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-8"
+        className="rounded-[1.5rem] border border-white/10 bg-[#0c1528]/90 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.38)] backdrop-blur-md sm:p-8"
       >
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7DD3C0]">
+          Tilsy onboarding
+        </p>
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           Create your shop
         </h1>
@@ -88,7 +91,7 @@ export function SignupPage() {
         </p>
 
         {doneMsg ? (
-          <div className="mt-6 space-y-4 rounded-xl border border-[#13B8A6]/35 bg-[#13B8A6]/10 p-4 text-sm text-teal-50">
+          <div className="mt-6 space-y-4 rounded-2xl border border-[#13B8A6]/35 bg-[#13B8A6]/10 p-4 text-sm text-teal-50 shadow-[0_12px_30px_rgba(19,184,166,0.12)]">
             <p>{doneMsg}</p>
             <ol className="list-decimal space-y-1 pl-4 text-xs text-teal-100/90">
               <li>Wait for a Tilsy admin to Approve your shop.</li>

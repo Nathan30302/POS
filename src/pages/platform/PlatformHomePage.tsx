@@ -463,14 +463,21 @@ export function PlatformHomePage() {
         />
       </div>
       <div className="relative z-10 mx-auto max-w-7xl space-y-6">
-        <header className="overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-royal/12 via-card to-teal/8 p-6">
+        <header className="overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-royal/12 via-card to-teal/8 p-6 shadow-sm">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <TilsyMark className="h-9 w-9 shrink-0" />
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-royal">
-                  Tilsy Platform
-                </p>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-line/80 bg-card shadow-sm">
+                  <TilsyMark className="h-8 w-8 shrink-0" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-royal">
+                    Tilsy Platform
+                  </p>
+                  <p className="text-[11px] text-ink-soft">
+                    Approval, billing, and access control
+                  </p>
+                </div>
               </div>
               <h1 className="font-display nx-page-title mt-1">
                 Business console
@@ -519,7 +526,7 @@ export function PlatformHomePage() {
             const active =
               filter !== null && statusFilter === filter && planFilter === 'ALL'
             const clickable = filter !== null
-            const className = `nx-card p-4 text-left transition ${
+            const className = `nx-card p-4 text-left shadow-sm transition ${
               clickable ? 'hover:border-royal/40 hover:bg-royal/[0.04]' : ''
             } ${active ? 'border-royal/50 bg-royal/[0.08]' : ''}`
             const body = (
@@ -561,8 +568,11 @@ export function PlatformHomePage() {
         {plans.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {plans.map((p) => (
-              <div key={p.id} className="nx-card p-4">
-                <p className="font-semibold text-ink">{p.label}</p>
+              <div key={p.id} className="nx-card p-4 shadow-sm">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft">
+                  Plan
+                </p>
+                <p className="mt-1 font-semibold text-ink">{p.label}</p>
                 <p className="mt-1 text-xs text-ink-soft">{p.blurb}</p>
                 <p className="mt-2 text-sm font-bold tabular-nums">
                   {p.priceMonthlyZmw > 0
@@ -580,7 +590,7 @@ export function PlatformHomePage() {
         {showCreate ? (
           <form
             onSubmit={createBusiness}
-            className="nx-card grid gap-3 p-5 sm:grid-cols-2"
+            className="nx-card grid gap-3 p-5 shadow-sm sm:grid-cols-2"
           >
             <h2 className="sm:col-span-2 text-lg font-semibold">
               Register business
@@ -669,7 +679,7 @@ export function PlatformHomePage() {
           </form>
         ) : null}
 
-        <div className="nx-card space-y-4 p-5">
+        <div className="nx-card space-y-4 p-5 shadow-sm">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">Business directory</h2>
@@ -924,7 +934,7 @@ export function PlatformHomePage() {
         </div>
 
         {selected ? (
-          <div className="nx-card space-y-5 p-5">
+          <div className="nx-card space-y-5 p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-royal">

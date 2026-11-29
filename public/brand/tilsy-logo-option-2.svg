@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Tilsy logo option 2">
+  <rect width="720" height="240" rx="32" fill="#0E131B"/>
+  <g transform="translate(52 46)">
+    <path fill="#E9E6DE" d="M66 0c36.451 0 66 29.549 66 66s-29.549 66-66 66S0 102.451 0 66 29.549 0 66 0zm-30 34v12h24v54c0 5.523 4.477 10 10 10h6c5.523 0 10-4.477 10-10V46h24V34H36z"/>
+    <path fill="#C5B28A" d="M84 82h20c7.732 0 14 6.268 14 14v4L94 124H84V82z"/>
+  </g>
+  <g fill="#F5F1E8">
+    <text x="226" y="118" font-family="Inter, Manrope, system-ui, sans-serif" font-size="80" font-weight="700" letter-spacing="-0.07em">Tilsy</text>
+    <path fill="#C5B28A" d="M490 93c5 0 9 4 9 9 0 9-5 17-13 22l-5 4h-13l18-14c-8-1-14-7-14-15 0-5 4-9 9-9 6 0 10 4 10 9 0 2 0 3-1 5l7-6c2-2 4-5 4-9 0-3-2-5-5-5-4 0-6 2-8 5l-8-4c3-6 9-11 20-11z" opacity="0.95"/>
+    <text x="230" y="154" font-family="Inter, Manrope, system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="0.24em" opacity="0.68">PREMIUM DARK SIGNATURE</text>
+  </g>
+</svg>

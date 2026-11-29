@@ -119,7 +119,7 @@ export function buildReceiptHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(name)} · Receipt ${receiptCode(sale)}</title>
   <style>
-    :root { --ink:#0f172a; --soft:#64748b; --line:#e2e8f0; --accent:#0f766e; }
+    :root { --ink:#0f172a; --soft:#64748b; --line:#e2e8f0; --accent:#0f766e; --royal:#3563e9; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -136,6 +136,17 @@ export function buildReceiptHtml(
     .head {
       text-align: center; padding: 22px 20px 16px;
       border-bottom: 2px solid var(--ink);
+    }
+    .brand-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      margin: 0 0 10px; padding: 6px 10px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: #f8fafc; color: var(--soft);
+      font-size: 9px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    .brand-chip .dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--royal), var(--accent));
     }
     .head .eyebrow {
       font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
@@ -190,6 +201,7 @@ export function buildReceiptHtml(
 <body>
   <div class="sheet">
     <div class="head">
+      <p class="brand-chip"><span class="dot"></span> Tilsy Receipt</p>
       <p class="eyebrow">Sale receipt</p>
       <h1>${escapeHtml(name)}</h1>
       ${

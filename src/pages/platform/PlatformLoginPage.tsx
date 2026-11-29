@@ -56,7 +56,7 @@ export function PlatformLoginPage() {
     >
       <form
         onSubmit={onSubmit}
-        className="rounded-[1.25rem] border border-white/10 bg-[#0c1528]/88 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-8"
+        className="rounded-[1.5rem] border border-white/10 bg-[#0c1528]/90 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.38)] backdrop-blur-md sm:p-8"
       >
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7DD3C0]">
           Tilsy Platform
@@ -77,7 +77,7 @@ export function PlatformLoginPage() {
               setPassword(platformDemo.password)
               setError('')
             }}
-            className="mt-5 w-full rounded-[0.875rem] border border-[#3563E9]/40 bg-[#3563E9]/15 px-3 py-2.5 text-left transition hover:bg-[#3563E9]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0]"
+            className="mt-5 w-full rounded-[1rem] border border-[#3563E9]/45 bg-gradient-to-br from-[#3563E9]/18 to-[#13B8A6]/10 px-3 py-3 text-left transition hover:from-[#3563E9]/24 hover:to-[#13B8A6]/14 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0]"
           >
             <span className="block text-sm font-semibold text-white">
               Tilsy demo operator

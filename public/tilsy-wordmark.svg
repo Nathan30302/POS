@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" role="img" aria-label="Tilsy">
-  <!-- Primary wordmark direction: minimal navy (tilsy-logo-01) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-label="Tilsy">
+  <rect x="4" y="12" width="72" height="72" rx="18" fill="#0B1830"/>
+  <path fill="#F6F5F1" d="M18 29c0-2.761 2.239-5 5-5h34c2.761 0 5 2.239 5 5v4c0 2.761-2.239 5-5 5H44v26c0 4.971-4.029 9-9 9s-9-4.029-9-9V38H23c-2.761 0-5-2.239-5-5v-4z"/>
+  <path fill="#2A8C82" d="M44 50h12c4.418 0 8 3.582 8 8v2L49 75H44V50z"/>
   <text
-    x="8"
-    y="58"
-    fill="#0B1F3A"
-    font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-    font-size="56"
+    x="94"
+    y="61"
+    fill="#0B1830"
+    font-family="Inter, Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="52"
     font-weight="800"
-    letter-spacing="-0.045em"
+    letter-spacing="-0.055em"
   >Tilsy</text>
 </svg>

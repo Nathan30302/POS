@@ -160,6 +160,12 @@ export function CreditReceivablesPage() {
     rows: CreditNoteRow[]
     tone: 'danger' | 'warn' | 'neutral'
   }) {
+    const tonePill =
+      tone === 'danger'
+        ? 'bg-red-500/10 text-red-700 dark:text-red-300'
+        : tone === 'warn'
+          ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300'
+          : 'bg-brand-soft text-royal'
     const bg =
       tone === 'danger'
         ? 'bg-red-50 dark:bg-red-950/30'
@@ -169,24 +175,35 @@ export function CreditReceivablesPage() {
     if (!rows.length) return null
     return (
       <section className="nx-card overflow-hidden">
-        <div className="border-b border-line px-4 py-3">
-          <h3 className="font-semibold text-ink">
-            {title}{' '}
-            <span className="text-ink-soft">({rows.length})</span>
-          </h3>
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <h3 className="font-semibold text-ink">{title}</h3>
+          <span
+            className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${tonePill}`}
+          >
+            {rows.length} note{rows.length === 1 ? '' : 's'}
+          </span>
         </div>
         <ul className="divide-y divide-line">
           {rows.map((n) => (
             <li
               key={n.id}
-              className={`flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between ${bg}`}
+              className={`flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between ${bg}`}
             >
               <div className="min-w-0">
-                <p className="font-semibold text-ink">
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
                   {n.customer.fullName}
                   {n.customer.phone ? (
-                    <span className="ml-2 text-xs font-normal text-ink-soft">
+                    <span className="text-xs font-normal text-ink-soft">
                       {n.customer.phone}
+                    </span>
+                  ) : null}
+                  {n.overdue ? (
+                    <span className="inline-flex rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-700 dark:text-red-300">
+                      Overdue
+                    </span>
+                  ) : n.dueSoon ? (
+                    <span className="inline-flex rounded-full bg-amber-500/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+                      Due soon
                     </span>
                   ) : null}
                 </p>
@@ -273,7 +290,7 @@ export function CreditReceivablesPage() {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-4">
-            <div className="nx-card p-4">
+            <div className="nx-card p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
                 Outstanding
               </p>
@@ -284,7 +301,7 @@ export function CreditReceivablesPage() {
                 {data.summary.openCount} open notes
               </p>
             </div>
-            <div className="nx-card p-4">
+            <div className="nx-card border-red-500/15 p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
                 Overdue
               </p>
@@ -295,7 +312,7 @@ export function CreditReceivablesPage() {
                 {data.summary.overdueCount} to chase
               </p>
             </div>
-            <div className="nx-card p-4">
+            <div className="nx-card border-amber-500/20 p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
                 Due ≤{data.summary.dueSoonDays}d
               </p>
@@ -306,10 +323,15 @@ export function CreditReceivablesPage() {
                 {data.summary.dueSoonCount} upcoming
               </p>
             </div>
-            <div className="nx-card p-4 text-xs text-ink-soft">
-              Credit sales on Sell create a note with a follow-up date (default{' '}
-              {data.summary.defaultDueDays} days). Collect here or under
-              Customers.
+            <div className="nx-card flex flex-col justify-between p-4 text-xs text-ink-soft shadow-sm">
+              <p className="font-semibold uppercase tracking-[0.18em] text-ink-soft">
+                Workflow
+              </p>
+              <p className="mt-2 leading-relaxed">
+                Credit sales on Sell create a follow-up note automatically
+                using a default {data.summary.defaultDueDays}-day window.
+                Collect here or under Customers.
+              </p>
             </div>
           </div>
 

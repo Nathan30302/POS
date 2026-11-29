@@ -1,8 +1,5 @@
-import { useId } from 'react'
-
-/** Geometric T — navy into shop teal. Shared by landing lockup and auth chrome. */
+/** Premium T monogram with a receipt-like forward cut. */
 export function TilsyMark({ className }: { className?: string }) {
-  const gradId = `tilsy-mark-${useId().replace(/:/g, '')}`
   return (
     <svg
       viewBox="0 0 64 64"
@@ -10,23 +7,13 @@ export function TilsyMark({ className }: { className?: string }) {
       aria-hidden
       focusable="false"
     >
-      <defs>
-        <linearGradient
-          id={gradId}
-          x1="8"
-          y1="6"
-          x2="56"
-          y2="58"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0" stopColor="#1B3A6B" />
-          <stop offset="0.55" stopColor="#2A6AE0" />
-          <stop offset="1" stopColor="#13B8A6" />
-        </linearGradient>
-      </defs>
       <path
-        fill={`url(#${gradId})`}
-        d="M10 10h44v12.5H38.5V54H25.5V22.5H10V10z"
+        fill="#0B1830"
+        d="M12 15c0-2.761 2.239-5 5-5h30c2.761 0 5 2.239 5 5v4c0 2.761-2.239 5-5 5H36v25c0 3.866-3.134 7-7 7h-1c-3.866 0-7-3.134-7-7V24H17c-2.761 0-5-2.239-5-5v-4z"
+      />
+      <path
+        fill="#2A8C82"
+        d="M36 37h10c3.866 0 7 3.134 7 7v2L40 59H36V37z"
       />
     </svg>
   )

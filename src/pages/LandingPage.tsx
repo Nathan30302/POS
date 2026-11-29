@@ -27,7 +27,7 @@ import {
 import { businessHomePath } from '@/lib/permissions'
 import '@/styles/landing.css'
 
-const THEME_KEY = 'nexora-landing-theme'
+const THEME_KEY = 'tilsy-landing-theme'
 
 type LandingTheme = 'dark' | 'light'
 
@@ -494,12 +494,15 @@ export function LandingPage() {
         <div className="nx-nav-inner">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2"
+            className="nx-brand-lockup"
             aria-label="Tilsy home"
           >
-            <TilsyMark className="h-8 w-8 sm:h-9 sm:w-9" />
-            <span className="nx-display hidden text-[0.95rem] font-extrabold tracking-[-0.04em] min-[380px]:inline sm:text-lg">
-              Tilsy
+            <span className="nx-brand-mark">
+              <TilsyMark className="h-6 w-6 sm:h-7 sm:w-7" />
+            </span>
+            <span className="hidden min-[380px]:block">
+              <span className="nx-brand-name">Tilsy</span>
+              <span className="nx-brand-tag">Shop OS</span>
             </span>
           </Link>
 
@@ -640,8 +643,13 @@ export function LandingPage() {
             </div>
 
             <div className="nx-hero-brand">
-              <TilsyMark className="mb-1 h-11 w-11 shrink-0 sm:h-14 sm:w-14 lg:h-16 lg:w-16" />
-              <h1 className="nx-hero-name">Tilsy</h1>
+              <span className="nx-hero-mark">
+                <TilsyMark className="h-8 w-8 shrink-0 sm:h-10 sm:w-10 lg:h-12 lg:w-12" />
+              </span>
+              <div>
+                <p className="nx-hero-tag">Shop operating system</p>
+                <h1 className="nx-hero-name">Tilsy</h1>
+              </div>
             </div>
             <span className="nx-hero-rule" />
 
@@ -1065,9 +1073,14 @@ export function LandingPage() {
         <div className="nx-wrap">
           <div className="nx-footer-grid">
             <div>
-              <div className="flex items-center gap-2">
-                <TilsyMark className="h-8 w-8" />
-                <p className="nx-footer-brand">Tilsy</p>
+              <div className="flex items-center gap-3">
+                <span className="nx-footer-mark">
+                  <TilsyMark className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="nx-footer-brand">Tilsy</p>
+                  <p className="nx-footer-tag">Shop OS</p>
+                </div>
               </div>
               <p className="nx-footer-blurb">
                 Shop OS — sell, stock, and integrity for busy counters.

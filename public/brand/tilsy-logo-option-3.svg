@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Tilsy logo option 3">
+  <rect width="720" height="240" rx="32" fill="#F8FAFB"/>
+  <g transform="translate(48 40)">
+    <rect x="0" y="0" width="136" height="136" rx="34" fill="#0F223E"/>
+    <path fill="#FFFFFF" d="M37 33h58c4.971 0 9 4.029 9 9v8H78v48c0 6.627-5.373 12-12 12h-2c-6.627 0-12-5.373-12-12V50H28v-8c0-4.971 4.029-9 9-9z"/>
+    <path fill="#27A27E" d="M96 48h14c0 34.242-27.758 62-62 62v-14c26.51 0 48-21.49 48-48z"/>
+  </g>
+  <g fill="#10233E">
+    <text x="226" y="118" font-family="Inter, Manrope, system-ui, sans-serif" font-size="80" font-weight="800" letter-spacing="-0.06em">Tilsy</text>
+    <text x="230" y="152" font-family="Inter, Manrope, system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="0.22em" opacity="0.7">FLOW MARK FOR COMMERCE</text>
+  </g>
+</svg>

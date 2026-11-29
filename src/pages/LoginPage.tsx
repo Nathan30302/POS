@@ -76,13 +76,17 @@ export function LoginPage() {
     >
       <form
         onSubmit={onSubmit}
-        className="rounded-[1.25rem] border border-white/10 bg-[#0c1528]/88 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-8"
+        className="rounded-[1.5rem] border border-white/10 bg-[#0c1528]/90 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.38)] backdrop-blur-md sm:p-8"
       >
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7DD3C0]">
+          Tilsy sign-in
+        </p>
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
           Sign in
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-          Demo is ready — tap a role below (password fills in), then Sign in.
+          Open your live shop workspace. Demo is ready too, so you can tap a
+          role below and fill everything instantly.
         </p>
 
         {showDemos ? (
@@ -90,7 +94,7 @@ export function LoginPage() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-300/90">
               Demo accounts — tap to fill
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-3">
               {demos.map((demo) => (
                 <button
                   key={demo.label}
@@ -100,14 +104,14 @@ export function LoginPage() {
                     setPassword(demo.password)
                     setError('')
                   }}
-                  className={`rounded-[0.875rem] border px-3 py-2.5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0] ${
+                  className={`rounded-[1rem] border px-3 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DD3C0] ${
                     email === demo.email
-                      ? 'border-[#3563E9] bg-[#3563E9]/25 text-white'
-                      : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
+                      ? 'border-[#3563E9]/70 bg-gradient-to-br from-[#3563E9]/30 to-[#13B8A6]/18 text-white shadow-[0_10px_30px_rgba(53,99,233,0.22)]'
+                      : 'border-white/15 bg-white/5 text-slate-300 hover:border-white/25 hover:bg-white/10'
                   }`}
                 >
                   <span className="block text-sm font-semibold">{demo.label}</span>
-                  <span className="mt-0.5 block text-[11px] text-slate-400">
+                  <span className="mt-0.5 block text-[11px] uppercase tracking-[0.16em] text-slate-400">
                     {demo.hint}
                   </span>
                   <span className="mt-1 block font-mono text-[10px] leading-snug text-slate-500 break-all">

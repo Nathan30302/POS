@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-label="Tilsy logo option 1">
+  <rect width="720" height="240" rx="32" fill="#F6F5F1"/>
+  <g transform="translate(48 40)">
+    <rect x="0" y="0" width="136" height="136" rx="32" fill="#0B1830"/>
+    <path fill="#F6F5F1" d="M28 34c0-4.418 3.582-8 8-8h64c4.418 0 8 3.582 8 8v8c0 4.418-3.582 8-8 8H78v48c0 6.627-5.373 12-12 12h-2c-6.627 0-12-5.373-12-12V50H36c-4.418 0-8-3.582-8-8v-8z"/>
+    <path fill="#2A8C82" d="M82 88h28c6.627 0 12 5.373 12 12v4l-22 22H82V88z"/>
+  </g>
+  <g fill="#0B1830">
+    <text x="226" y="118" font-family="Inter, Manrope, system-ui, sans-serif" font-size="80" font-weight="800" letter-spacing="-0.06em">Tilsy</text>
+    <text x="230" y="152" font-family="Inter, Manrope, system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="0.22em" opacity="0.68">SHOP OPERATING SYSTEM</text>
+  </g>
+</svg>
