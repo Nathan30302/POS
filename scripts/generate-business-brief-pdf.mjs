@@ -1,11 +1,12 @@
 /**
- * Tilsy for business — short one-pager PDF for owners/managers.
+ * Tilsy for business — clean 2-page owner brief.
  * Run: node scripts/generate-business-brief-pdf.mjs
  */
 import { jsPDF } from 'jspdf'
 import { mkdirSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { dirname } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -19,21 +20,22 @@ mkdirSync(publicDir, { recursive: true })
 const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
 const pageW = doc.internal.pageSize.getWidth()
 const pageH = doc.internal.pageSize.getHeight()
-const M = 54
+const M = 48
 const maxW = pageW - M * 2
-const CONTENT_BOTTOM = pageH - 48
+const CONTENT_BOTTOM = pageH - 56
 let y = M
 
 const C = {
-  ink: [15, 23, 42],
+  ink: [11, 24, 48],
   soft: [71, 85, 105],
   muted: [148, 163, 184],
-  teal: [13, 148, 136],
-  royal: [37, 99, 235],
-  royalDeep: [30, 64, 175],
+  teal: [42, 140, 130],
+  tealDeep: [20, 110, 102],
+  navy: [11, 24, 48],
   line: [226, 232, 240],
-  wash: [240, 253, 250],
+  wash: [246, 245, 241],
   softBlue: [239, 246, 255],
+  card: [255, 255, 255],
   white: [255, 255, 255],
 }
 
@@ -44,220 +46,264 @@ function ensure(need) {
   }
 }
 
-function rule() {
-  ensure(14)
-  doc.setDrawColor(...C.line)
-  doc.setLineWidth(0.6)
-  doc.line(M, y, pageW - M, y)
+function sectionTitle(text) {
+  ensure(34)
+  y += 6
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(12)
+  doc.setTextColor(...C.navy)
+  doc.text(text, M, y)
+  y += 8
+  doc.setDrawColor(...C.teal)
+  doc.setLineWidth(2)
+  doc.line(M, y, M + 36, y)
   y += 14
 }
 
-function h2(text) {
-  ensure(28)
-  y += 2
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11.5)
-  doc.setTextColor(...C.royalDeep)
-  doc.text(text, M, y)
-  y += 16
-}
-
-function body(text, size = 10) {
+function para(text, size = 10) {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(size)
-  doc.setTextColor(...C.ink)
-  const leading = size + 3.2
-  const lines = doc.splitTextToSize(text, maxW)
-  for (const line of lines) {
-    ensure(leading)
-    doc.text(line, M, y)
-    y += leading
-  }
-  y += 6
-}
-
-function soft(text) {
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
-  const leading = 13
+  const leading = size + 4
   const lines = doc.splitTextToSize(text, maxW)
   for (const line of lines) {
     ensure(leading)
     doc.text(line, M, y)
     y += leading
   }
-  y += 6
+  y += 8
 }
 
-function bullet(title, text) {
-  ensure(28)
+function featureRow(title, text) {
+  const titleW = 128
+  const bodyW = maxW - titleW - 10
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9.5)
+  const bodyLines = doc.splitTextToSize(text, bodyW)
+  const rowH = Math.max(18, bodyLines.length * 13)
+  ensure(rowH + 10)
+
+  doc.setFillColor(...C.wash)
+  doc.roundedRect(M, y - 11, maxW, rowH + 8, 6, 6, 'F')
+
+  doc.setTextColor(...C.navy)
+  doc.text(title, M + 10, y)
+  doc.setFont('helvetica', 'normal')
+  doc.setTextColor(...C.soft)
+  let ty = y
+  for (const line of bodyLines) {
+    doc.text(line, M + titleW, ty)
+    ty += 13
+  }
+  y += rowH + 10
+}
+
+function numberedStep(n, title, text) {
+  const badge = 18
+  const lines = doc.splitTextToSize(text, maxW - badge - 14)
+  ensure(lines.length * 13 + 22)
+
+  doc.setFillColor(...C.teal)
+  doc.circle(M + badge / 2, y - 2, badge / 2, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
+  doc.setTextColor(...C.white)
+  doc.text(String(n), M + badge / 2, y + 1.5, { align: 'center' })
+
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
-  doc.setTextColor(...C.ink)
-  doc.text(title, M, y)
-  const tw = doc.getTextWidth(title + ' ')
+  doc.setTextColor(...C.navy)
+  doc.text(title, M + badge + 10, y)
+  y += 14
+
   doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
-  const rest = doc.splitTextToSize(text, maxW - tw)
-  if (rest.length) {
-    doc.text(rest[0], M + tw, y)
-    y += 13.5
-    for (let i = 1; i < rest.length; i++) {
-      ensure(13.5)
-      doc.text(rest[i], M, y)
-      y += 13.5
-    }
-  } else {
-    y += 13.5
+  for (const line of lines) {
+    ensure(13)
+    doc.text(line, M + badge + 10, y)
+    y += 13
   }
-  y += 3
+  y += 8
 }
 
-function step(n, text) {
-  ensure(16)
+function dayCard(title, text, x, width) {
+  const pad = 12
+  const titleLines = 1
+  const bodyLines = doc.splitTextToSize(text, width - pad * 2)
+  const boxH = 18 + titleLines * 12 + bodyLines.length * 12 + pad * 2
+
+  doc.setFillColor(...C.card)
+  doc.setDrawColor(...C.line)
+  doc.setLineWidth(0.8)
+  doc.roundedRect(x, y, width, boxH, 8, 8, 'FD')
+  doc.setFillColor(...C.teal)
+  doc.rect(x, y, 4, boxH, 'F')
+
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9.5)
-  doc.setTextColor(...C.teal)
-  const label = `${n}.`
-  doc.text(label, M, y)
+  doc.setTextColor(...C.navy)
+  doc.text(title, x + pad + 2, y + pad + 8)
+
   doc.setFont('helvetica', 'normal')
-  doc.setTextColor(...C.ink)
-  const lines = doc.splitTextToSize(text, maxW - 22)
-  doc.text(lines[0], M + 18, y)
-  y += 13.5
-  for (let i = 1; i < lines.length; i++) {
-    ensure(13.5)
-    doc.text(lines[i], M + 18, y)
-    y += 13.5
+  doc.setFontSize(9)
+  doc.setTextColor(...C.soft)
+  let ty = y + pad + 24
+  for (const line of bodyLines) {
+    doc.text(line, x + pad + 2, ty)
+    ty += 12
   }
-  y += 2
+  return boxH
 }
 
 function callout(title, text) {
-  const pad = 12
-  const titleSize = 10
-  const bodySize = 9.5
+  const pad = 14
   const bodyLines = doc.splitTextToSize(text, maxW - pad * 2)
-  const boxH = 18 + bodyLines.length * 12 + pad * 2
-  ensure(boxH + 10)
+  const boxH = 20 + bodyLines.length * 13 + pad * 2
+  ensure(boxH + 8)
+
   doc.setFillColor(...C.softBlue)
   doc.setDrawColor(...C.line)
-  doc.roundedRect(M, y - 10, maxW, boxH, 8, 8, 'FD')
+  doc.roundedRect(M, y - 8, maxW, boxH, 10, 10, 'FD')
   doc.setFillColor(...C.teal)
-  doc.rect(M, y - 10, 4, boxH, 'F')
+  doc.rect(M, y - 8, 4, boxH, 'F')
+
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(titleSize)
-  doc.setTextColor(...C.ink)
-  doc.text(title, M + pad, y + 6)
+  doc.setFontSize(10)
+  doc.setTextColor(...C.navy)
+  doc.text(title, M + pad, y + 8)
+
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(bodySize)
+  doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
-  let ty = y + 22
+  let ty = y + 24
   for (const line of bodyLines) {
     doc.text(line, M + pad, ty)
-    ty += 12
+    ty += 13
   }
   y += boxH + 12
 }
 
-// ── Cover band ──────────────────────────────────────────────
-doc.setFillColor(...C.softBlue)
-doc.rect(0, 0, pageW, 126, 'F')
+function drawFooters() {
+  const pages = doc.getNumberOfPages()
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i)
+    doc.setDrawColor(...C.line)
+    doc.setLineWidth(0.5)
+    doc.line(M, pageH - 38, pageW - M, pageH - 38)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8)
+    doc.setTextColor(...C.muted)
+    doc.text('Tilsy Shop OS  ·  For business owners', M, pageH - 24)
+    doc.text(`${i} / ${pages}`, pageW - M, pageH - 24, { align: 'right' })
+  }
+}
+
+// ── Page 1: Overview ───────────────────────────────────────
+doc.setFillColor(...C.navy)
+doc.rect(0, 0, pageW, 132, 'F')
 doc.setFillColor(...C.teal)
-doc.rect(0, 126, pageW, 3, 'F')
+doc.rect(0, 132, pageW, 4, 'F')
 
 doc.setFont('helvetica', 'bold')
 doc.setFontSize(11)
-doc.setTextColor(...C.teal)
-doc.text('Tilsy', M, 42)
+doc.setTextColor(167, 221, 213)
+doc.text('TILSY', M, 42)
 
 doc.setFont('helvetica', 'bold')
-doc.setFontSize(22)
-doc.setTextColor(...C.ink)
-doc.text('Tilsy for business owners', M, 68)
+doc.setFontSize(24)
+doc.setTextColor(...C.white)
+doc.text('Tilsy for business owners', M, 72)
 
 doc.setFont('helvetica', 'normal')
-doc.setFontSize(10.5)
-doc.setTextColor(...C.soft)
-doc.text('A clear overview of the shop operating system', M, 88)
-doc.text('Sell, stock, credit follow-up, and owner control in one workspace.', M, 106)
+doc.setFontSize(11)
+doc.setTextColor(203, 213, 225)
+doc.text('A clear overview of the shop operating system.', M, 96)
+doc.text('Sell · stock · credit follow-up · owner control', M, 114)
 
-y = 150
+y = 158
 
-h2('At a glance')
-bullet('What it is.', 'A shop operating system that connects the till, stock, customers, credit, expenses, and owner controls.')
-bullet('Who it fits.', 'Retail, pharmacy, grocery, and multi-branch shops that need speed at the counter and visibility after the sale.')
-bullet('What owners get.', 'Clear sales, stock movement, money-leak visibility, and role-based control for staff.')
+sectionTitle('What Tilsy is')
+para(
+  'Tilsy is a shop operating system. It connects the till, stock, customers, credit, expenses, and owner controls in one workspace — so the counter and the back office stay on the same numbers.',
+)
 callout(
-  'Why people choose Tilsy',
-  'It is designed for real counters: fast selling, clean receipts, stock that moves with the sale, and management tools that help owners catch issues early.',
+  'Built for real counters',
+  'Fast selling, receipts with your shop name, stock that moves with every sale, and management tools that help you catch issues early.',
 )
 
-h2('What Tilsy is')
-body(
-  'Tilsy is a shop operating system. It brings your till, stock, and owner desk into one place so the counter and the back office stay aligned.',
-)
-body(
-  'You sell on Sell. Stock updates as you sell. Owners and managers use Command to see what is moving, what is overdue, and what needs attention. Receipts carry your shop name, not a generic label.',
+sectionTitle('Who it is for')
+para(
+  'Retail shops, pharmacies, grocery stores, and multi-branch businesses that need speed at the counter and visibility after the sale.',
 )
 
-h2('Who it is for')
-body(
-  'Tilsy is built for busy counters: retail shops, pharmacies, grocery stores, and multi-branch businesses that need the till to work when the day is loud and the network is not always kind.',
-)
-body(
-  'If you run one shop or several, and you care that sales, stock, and staff access stay under control, this is for you.',
-)
+sectionTitle('What you get')
+featureRow('Sell + stock', 'Sales reduce stock immediately. Deliveries raise it. One live catalogue.')
+featureRow('Your receipts', 'Every receipt carries your shop name and contact details.')
+featureRow('Staff roles', 'Cashiers sell. Managers get voids, stock, and discounts only when allowed.')
+featureRow('Credit queue', 'Record credit sales with due dates and follow up overdue customers in one place.')
+featureRow('Owner desk', 'Command shows sales, money leaks, and trust signals before problems grow.')
+featureRow('Phone + offline', 'Sell from a phone or tablet. Queued sales sync when the network returns.')
 
-h2('How it helps')
-bullet('Sales and stock stay in sync.', 'When an item leaves the counter, the shelf count moves with it.')
-bullet('Receipts with your shop name.', 'Customers see your business on every receipt — phone and address when you add them.')
-bullet('Roles for staff.', 'Cashiers can sell. Managers get stock, voids, and discounts only when you allow it.')
-bullet('Credit follow-up stays visible.', 'Record credit sales with due dates and keep overdue customers in one queue instead of chasing memory.')
-bullet('Command for leaks and trust.', 'A clear owner desk for sales, stock pressure, and signals that something may be off.')
-bullet('Phone till and offline resilience.', 'Sell from a phone or tablet; the till can keep working when the connection drops.')
-bullet('Multi-branch ready.', 'Run more than one location under the same business, with one way of selling and checking in.')
+// ── Page 2: Day flow + start ───────────────────────────────
+doc.addPage()
+y = M
 
-h2('How you use it (day to day)')
-step(1, 'Create your shop — Sign up and register the business.')
-step(2, 'Get approved — A Tilsy admin activates the shop before live selling starts.')
-step(3, 'Set the business identity — Put your real shop name and contact details on receipts in Settings.')
-step(4, 'Load products and prices — Build the catalogue so sales and stock start from the right numbers.')
-step(5, 'Run the day — Open shift, sell, receive stock, and record customer credit where needed.')
-step(6, 'Review owner controls — Check Command, Trust, and the credit queue before problems pile up.')
-step(7, 'Close cleanly — End the shift with a counted drawer and a clear picture of the day.')
+sectionTitle('A normal shop day')
+const gap = 12
+const cardW = (maxW - gap) / 2
+const h1 = dayCard(
+  'Morning',
+  'Open the shift, confirm the opening float, and make sure the till is ready before the first customer.',
+  M,
+  cardW,
+)
+const h2 = dayCard(
+  'During the day',
+  'Scan or search products, take payment, and let stock drop automatically as each sale completes.',
+  M + cardW + gap,
+  cardW,
+)
+y += Math.max(h1, h2) + 12
+
+const h3 = dayCard(
+  'When someone owes money',
+  'Save the customer, use credit at checkout, set a due date, then follow up from the credit inbox.',
+  M,
+  cardW,
+)
+const h4 = dayCard(
+  'Before closing',
+  'Review Command and overdue credit so you see both cash performance and money still to collect.',
+  M + cardW + gap,
+  cardW,
+)
+y += Math.max(h3, h4) + 18
+
+sectionTitle('Getting started')
+numberedStep(1, 'Create your shop', 'Sign up and register the business.')
+numberedStep(2, 'Get approved', 'A Tilsy admin activates the shop before live selling starts.')
+numberedStep(3, 'Set your identity', 'Put the real shop name and contacts on receipts in Settings.')
+numberedStep(4, 'Load products', 'Add prices and stock so selling starts from the right numbers.')
+numberedStep(5, 'Run and review', 'Open shift, sell, track credit, check Command, then close cleanly.')
+
 y += 4
-soft(
-  'Training lives in the product: open How to use anytime for a full walkthrough of the real screens.',
+callout(
+  'Need the click-by-click guide?',
+  'Open How to use in the app for real screenshots and voice walkthroughs, or download the Owner Guide PDF.',
 )
 
-h2('What a normal day looks like')
-bullet('Morning.', 'Open the shift, confirm the opening float, and make sure the till is ready before the first customer.')
-bullet('During the day.', 'Sell quickly, search products, take payment, and let stock drop automatically as each sale completes.')
-bullet('When a customer owes money.', 'Save the customer, use credit at checkout, set the due date, and follow up later from the credit queue.')
-bullet('Before closing.', 'Review Command and the credit inbox so the owner sees both cash performance and money still to be collected.')
+doc.setFont('helvetica', 'bold')
+doc.setFontSize(10)
+doc.setTextColor(...C.navy)
+ensure(28)
+doc.text('Tilsy — Shop OS for counters that need to move fast and stay honest.', M, y)
 
-rule()
-h2('Getting started')
-body(
-  'Create a shop, sign in when you are ready, and open How to use in the app for the click-by-click guide with real screenshots and voice walkthroughs.',
-)
-soft('Tilsy — Shop OS for counters that need to move fast and stay honest.')
-
-// Footer
-doc.setDrawColor(...C.line)
-doc.setLineWidth(0.4)
-doc.line(M, pageH - 36, pageW - M, pageH - 36)
-doc.setFont('helvetica', 'normal')
-doc.setFontSize(8)
-doc.setTextColor(...C.muted)
-doc.text('Tilsy Shop OS  ·  For business owners', M, pageH - 22)
-doc.text('1', pageW - M, pageH - 22, { align: 'right' })
+drawFooters()
 
 const buf = Buffer.from(doc.output('arraybuffer'))
 writeFileSync(publicPath, buf)
-console.log('Wrote', publicPath, `(${buf.length} bytes)`)
+console.log('Wrote', publicPath, `(${buf.length} bytes, ${doc.getNumberOfPages()} pages)`)
 
 if (existsSync(join(root, 'dist'))) {
   mkdirSync(distDir, { recursive: true })

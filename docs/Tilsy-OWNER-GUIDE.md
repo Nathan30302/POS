@@ -128,6 +128,12 @@ Train every new cashier on this first.
 2. On Sell: type that phone before Complete.
 3. Weekly: check **Overdue**.
 
+### Credit (follow-up inbox)
+1. On Sell: choose **Credit** → customer → set due date → **Complete**.
+2. Open **Credit** in the sidebar.
+3. Work **Overdue** first, then **Due soon**.
+4. Tap **Collect** to record payment (oldest notes first).
+
 ### Team
 1. Invite staff → role → permissions (cashiers often Sell only).
 2. Set **Manager PIN**.

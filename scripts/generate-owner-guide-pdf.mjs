@@ -170,50 +170,55 @@ function rule() {
 }
 
 function h1(text) {
-  ensure(40)
+  ensure(44)
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(22)
+  doc.setFontSize(21)
   doc.setTextColor(...C.ink)
   const lines = doc.splitTextToSize(text, maxW)
   for (const line of lines) {
-    ensure(28)
+    ensure(26)
     doc.text(line, M, y)
-    y += 26
+    y += 25
   }
-  y += 8
+  y += 4
+  doc.setDrawColor(...C.teal)
+  doc.setLineWidth(2)
+  doc.line(M, y, M + 34, y)
+  y += 14
 }
 
 function h2(text) {
   ensure(36)
-  y += 4
+  y += 6
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
+  doc.setFontSize(12.5)
   doc.setTextColor(...C.royalDeep)
   doc.text(text, M, y)
-  y += 18
+  y += 16
 }
 
 function h3(text) {
-  ensure(28)
+  ensure(30)
+  y += 2
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10.5)
   doc.setTextColor(...C.teal)
   doc.text(text, M, y)
-  y += 15
+  y += 14
 }
 
 function body(text, size = 10) {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(size)
   doc.setTextColor(...C.ink)
-  const leading = size + 3.5
+  const leading = size + 4
   const lines = doc.splitTextToSize(text, maxW)
   for (const line of lines) {
     ensure(leading)
     doc.text(line, M, y)
     y += leading
   }
-  y += 5
+  y += 8
 }
 
 function soft(text) {
@@ -234,22 +239,22 @@ function bullet(text) {
   doc.setFontSize(10)
   doc.setTextColor(...C.ink)
   const lines = doc.splitTextToSize(text, maxW - 18)
-  ensure(lines.length * 13 + 2)
+  ensure(lines.length * 13.5 + 4)
   doc.setFillColor(...C.teal)
   doc.circle(M + 4, y - 3, 2.2, 'F')
   doc.text(lines[0], M + 14, y)
-  y += 13
+  y += 13.5
   for (let i = 1; i < lines.length; i++) {
-    ensure(13)
+    ensure(13.5)
     doc.text(lines[i], M + 14, y)
-    y += 13
+    y += 13.5
   }
+  y += 3
 }
 
 function numbered(n, text) {
   const lines = doc.splitTextToSize(text, maxW - 28)
-  ensure(Math.max(22, lines.length * 13 + 4))
-  // Number badge
+  ensure(Math.max(24, lines.length * 13.5 + 8))
   doc.setFillColor(...C.softBlue)
   doc.roundedRect(M, y - 11, 18, 18, 4, 4, 'F')
   doc.setFont('helvetica', 'bold')
@@ -262,11 +267,11 @@ function numbered(n, text) {
   doc.text(lines[0], M + 26, y)
   y += 14
   for (let i = 1; i < lines.length; i++) {
-    ensure(13)
+    ensure(13.5)
     doc.text(lines[i], M + 26, y)
-    y += 13
+    y += 13.5
   }
-  y += 2
+  y += 5
 }
 
 function callout(text, tone = 'teal') {
@@ -402,25 +407,27 @@ function partDivider(partCode, title, subtitle) {
 }
 
 function wordRow(term, means) {
-  ensure(36)
+  const pad = 10
+  const lines = doc.splitTextToSize(means, maxW - pad * 2)
+  const boxH = 16 + lines.length * 12 + pad
+  ensure(boxH + 8)
+  doc.setFillColor(...C.surface)
+  doc.setDrawColor(...C.line)
+  doc.setLineWidth(0.5)
+  doc.roundedRect(M, y - 10, maxW, boxH, 6, 6, 'FD')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.setTextColor(...C.ink)
-  doc.text(term, M, y)
-  y += 12
+  doc.text(term, M + pad, y)
+  y += 13
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
-  const lines = doc.splitTextToSize(means, maxW)
   for (const line of lines) {
-    ensure(12)
-    doc.text(line, M, y)
+    doc.text(line, M + pad, y)
     y += 12
   }
-  y += 8
-  doc.setDrawColor(...C.line)
-  doc.setLineWidth(0.4)
-  doc.line(M, y - 4, pageW - M, y - 4)
+  y += 10
 }
 
 // ——— Content data ———
@@ -450,6 +457,8 @@ const GLOSSARY = [
   ['Queued / offline', 'Sale saved on the device when Wi‑Fi died. Syncs later — do not re-type it.', 'Sell'],
   ['Audit', 'Who did what, when — voids, receives, PIN attempts. Hard to erase.', 'Sidebar'],
   ['Credit sale', 'Customer pays later. Needs permission and a customer with a credit limit.', 'Sell'],
+  ['Credit inbox', 'Follow-up list of overdue, due soon, and upcoming credit notes.', 'Sidebar · Credit'],
+  ['Due date', 'When the customer should pay the credit sale. Default is often +7 days.', 'Sell · Credit'],
   ['Branch', 'One physical shop. “All branches” is Head Office view.', 'Settings · account'],
   ['Role / Permission', 'Role = job title. Permission = specific power (sell, void, discounts…).', 'Team'],
 ]
@@ -622,6 +631,39 @@ const MODULES = [
     theft: ['Credit sales to fake phones'],
   },
   {
+    id: 'credit',
+    title: 'Credit (follow-up inbox)',
+    who: 'Managers · Owners · Cashiers with customer access',
+    purpose:
+      'Keep accountability when customers take goods on credit. See overdue, due soon, and upcoming notes — collect payment or reset due dates without relying on memory.',
+    desktop: 'customers-desktop.jpg',
+    phone: 'customers-phone.jpg',
+    words: [
+      ['Overdue', 'Past the due date and still unpaid.'],
+      ['Due soon', 'Coming due in the next few days.'],
+      ['Upcoming', 'Open credit with a later due date.'],
+      ['Collect', 'Record a payment against the oldest open notes first.'],
+      ['Due date', 'When follow-up is expected after the credit sale.'],
+    ],
+    clicks: [
+      'On Sell: choose Credit → pick/create customer → set follow-up date → Complete.',
+      'Sidebar → Credit to open the follow-up inbox.',
+      'Start with Overdue cards, then Due soon.',
+      'Tap Collect → enter amount → confirm (payments apply oldest first).',
+      'If needed: edit the due date and leave a note for the next follow-up.',
+    ],
+    example:
+      'Customer takes goods for K 200 on credit, due in 7 days → appears in Credit → collect when they return.',
+    tips: [
+      'Check Credit every morning with Command — overdue credit is money still outside the drawer.',
+      'Do not raise credit limits while overdue notes are climbing.',
+    ],
+    theft: [
+      'Credit sales without a real customer phone',
+      'Repeatedly pushing due dates without collecting',
+    ],
+  },
+  {
     id: 'team',
     title: 'Team',
     who: 'Owners · Admins',
@@ -777,41 +819,43 @@ markToc('Contents', 1)
 labelChip('Contents')
 h1('Contents')
 const tocPreview = [
-  ['Part A', 'Big idea & your day (read first)'],
+  ['Part A', 'Big idea & your day — start here'],
   ['', 'A1 The big idea'],
   ['', 'A2 Your day — start to finish'],
   ['', 'A3 Morning, midday, evening'],
-  ['Part B', 'Word meanings (appendix-style dictionary)'],
+  ['Part B', 'Word meanings'],
   ['Part C', 'Screens in learning order'],
-  ['', 'C1 Sell · C2 Inventory · C3 Ledger · C4 Command'],
-  ['', 'C5 Pulse · C6 Customers · C7 Team · C8 Expenses'],
-  ['', 'C9 Audit · C10 Settings'],
+  ['', 'Sell · Inventory · Ledger · Command'],
+  ['', 'Pulse · Customers · Credit · Expenses'],
+  ['', 'Team · Audit · Settings'],
   ['Part D', 'Accounts, security, training, FAQ'],
-  ['', 'D1–D2 Accounts & signup'],
-  ['', 'D3–D4 Shop types & security'],
-  ['', 'D5 Training · D6 FAQ · D7 Reviews · D8 Checklist'],
+  ['', 'Signup & approval · Shop types · Security'],
+  ['', 'Train a cashier · FAQ · Reviews · Checklist'],
 ]
 for (const [left, right] of tocPreview) {
-  ensure(22)
+  ensure(24)
   if (left) {
+    doc.setFillColor(...C.surface)
+    doc.roundedRect(M, y - 12, maxW, 22, 4, 4, 'F')
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(11)
     doc.setTextColor(...C.royalDeep)
-    doc.text(left, M, y)
+    doc.text(left, M + 10, y)
     doc.setFont('helvetica', 'normal')
-    doc.setFontSize(11)
+    doc.setFontSize(10.5)
     doc.setTextColor(...C.ink)
-    doc.text(right, M + 70, y)
+    doc.text(right, M + 78, y)
+    y += 26
   } else {
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(10)
     doc.setTextColor(...C.soft)
-    doc.text(right, M + 70, y)
+    doc.text(`•  ${right}`, M + 18, y)
+    y += 18
   }
-  y += 20
 }
-y += 8
-callout('Tip: use the PDF search (Ctrl/Cmd + F) for words like “Open shift” or “Void”.', 'blue')
+y += 6
+callout('Tip: use PDF search (Ctrl/Cmd + F) for words like “Open shift”, “Void”, or “Credit”.', 'blue')
 
 // ——— PART A ———
 partDivider('Part A', 'Big idea & your day', 'What Tilsy is, and exactly what to click from morning open to evening close.')
@@ -977,6 +1021,7 @@ const MODULE_ORDER = [
   'command',
   'pulse',
   'customers',
+  'credit',
   'expenses',
   'team',
   'audit',
@@ -1022,7 +1067,7 @@ for (const mod of ORDERED_MODULES) {
   }
   if (mod.theft?.length) {
     h3('Something is off')
-    callout(mod.theft.map((t) => `• ${t}`).join('   '), 'amber')
+    for (const t of mod.theft) bullet(t)
   }
 }
 
