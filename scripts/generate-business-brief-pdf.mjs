@@ -75,27 +75,27 @@ function para(text, size = 10) {
 }
 
 function featureRow(title, text) {
-  const titleW = 128
-  const bodyW = maxW - titleW - 10
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(9.5)
-  const bodyLines = doc.splitTextToSize(text, bodyW)
-  const rowH = Math.max(18, bodyLines.length * 13)
-  ensure(rowH + 10)
+  const pad = 10
+  const bodyLines = doc.splitTextToSize(text, maxW - pad * 2)
+  const rowH = 16 + bodyLines.length * 12 + 8
+  ensure(rowH + 8)
+  const top = y
 
   doc.setFillColor(...C.wash)
-  doc.roundedRect(M, y - 11, maxW, rowH + 8, 6, 6, 'F')
+  doc.roundedRect(M, top, maxW, rowH, 6, 6, 'F')
 
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9.5)
   doc.setTextColor(...C.navy)
-  doc.text(title, M + 10, y)
+  doc.text(title, M + pad, top + 13)
   doc.setFont('helvetica', 'normal')
   doc.setTextColor(...C.soft)
-  let ty = y
+  let ty = top + 26
   for (const line of bodyLines) {
-    doc.text(line, M + titleW, ty)
-    ty += 13
+    doc.text(line, M + pad, ty)
+    ty += 12
   }
-  y += rowH + 10
+  y = top + rowH + 8
 }
 
 function numberedStep(n, title, text) {

@@ -18,6 +18,7 @@ const PAGES = [
   { id: 'ledger', path: '/app/sales', wait: /Ledger|Sales|sale/i },
   { id: 'pulse', path: '/app/insights', wait: /Pulse|Health|integrity/i },
   { id: 'customers', path: '/app/customers', wait: /Customer/i },
+  { id: 'credit', path: '/app/credit', wait: /Credit|Overdue|follow/i },
   { id: 'team', path: '/app/team', wait: /Team|staff|Invite/i },
   { id: 'settings', path: '/app/settings', wait: /Settings|Business|theme/i },
   { id: 'expenses', path: '/app/expenses', wait: /Expense/i },
@@ -29,7 +30,12 @@ async function login(page) {
   await page.getByLabel('Email').fill('owner@demo.shop')
   await page.getByLabel('Password').fill('DemoOwner1!')
   await page.getByRole('button', { name: /sign in/i }).click()
-  await page.waitForURL(/\/app\//, { timeout: 20_000 })
+  await page.waitForURL(/\/app(\/|$)/, {
+    timeout: 30_000,
+    waitUntil: 'domcontentloaded',
+  })
+  // Let the shell hydrate before the first screenshot route.
+  await page.waitForTimeout(800)
 }
 
 async function shoot(browser, label, contextOptions) {

@@ -121,9 +121,14 @@ function drawHeader() {
   doc.text('Tilsy', M, 22)
   doc.setFont('helvetica', 'normal')
   doc.setTextColor(...C.muted)
-  const right = runningSection
+  let right = runningSection
     ? `${runningPart}  ·  ${runningSection}`
     : runningPart
+  // Keep header text clear of the left brand label.
+  const maxRight = maxW - 56
+  while (doc.getTextWidth(right) > maxRight && right.length > 12) {
+    right = `${right.slice(0, -4)}…`
+  }
   doc.text(right, pageW - M, 22, { align: 'right' })
 }
 
@@ -254,24 +259,24 @@ function bullet(text) {
 
 function numbered(n, text) {
   const lines = doc.splitTextToSize(text, maxW - 28)
-  ensure(Math.max(24, lines.length * 13.5 + 8))
+  const blockH = Math.max(24, lines.length * 13.5 + 8)
+  ensure(blockH)
+  const top = y
   doc.setFillColor(...C.softBlue)
-  doc.roundedRect(M, y - 11, 18, 18, 4, 4, 'F')
+  doc.roundedRect(M, top - 2, 18, 18, 4, 4, 'F')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(9)
   doc.setTextColor(...C.royal)
-  doc.text(String(n), M + 9, y + 1, { align: 'center' })
+  doc.text(String(n), M + 9, top + 10, { align: 'center' })
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10)
   doc.setTextColor(...C.ink)
-  doc.text(lines[0], M + 26, y)
-  y += 14
-  for (let i = 1; i < lines.length; i++) {
-    ensure(13.5)
-    doc.text(lines[i], M + 26, y)
-    y += 13.5
+  let ty = top + 10
+  for (const line of lines) {
+    doc.text(line, M + 26, ty)
+    ty += 13.5
   }
-  y += 5
+  y = Math.max(top + 22, ty) + 6
 }
 
 function callout(text, tone = 'teal') {
@@ -279,6 +284,7 @@ function callout(text, tone = 'teal') {
   const lines = doc.splitTextToSize(text, maxW - pad * 2)
   const boxH = lines.length * 13 + pad * 2
   ensure(boxH + 10)
+  const top = y
   if (tone === 'amber') {
     doc.setFillColor(...C.amberWash)
     doc.setDrawColor(...C.amber)
@@ -290,19 +296,18 @@ function callout(text, tone = 'teal') {
     doc.setDrawColor(...C.teal)
   }
   doc.setLineWidth(1)
-  doc.roundedRect(M, y - 8, maxW, boxH, 6, 6, 'FD')
-  // Left accent
+  doc.roundedRect(M, top, maxW, boxH, 6, 6, 'FD')
   doc.setFillColor(...(tone === 'amber' ? C.amber : tone === 'blue' ? C.royal : C.teal))
-  doc.rect(M, y - 8, 3.5, boxH, 'F')
+  doc.rect(M, top, 3.5, boxH, 'F')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...C.ink)
-  let ty = y + 4
+  let ty = top + pad + 2
   for (const line of lines) {
     doc.text(line, M + pad, ty)
     ty += 13
   }
-  y += boxH + 12
+  y = top + boxH + 12
 }
 
 function labelChip(text) {
@@ -409,25 +414,26 @@ function partDivider(partCode, title, subtitle) {
 function wordRow(term, means) {
   const pad = 10
   const lines = doc.splitTextToSize(means, maxW - pad * 2)
-  const boxH = 16 + lines.length * 12 + pad
-  ensure(boxH + 8)
+  const boxH = 18 + lines.length * 12 + pad
+  ensure(boxH + 10)
+  const top = y
   doc.setFillColor(...C.surface)
   doc.setDrawColor(...C.line)
   doc.setLineWidth(0.5)
-  doc.roundedRect(M, y - 10, maxW, boxH, 6, 6, 'FD')
+  doc.roundedRect(M, top, maxW, boxH, 6, 6, 'FD')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.setTextColor(...C.ink)
-  doc.text(term, M + pad, y)
-  y += 13
+  doc.text(term, M + pad, top + 14)
+  let ty = top + 28
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
   for (const line of lines) {
-    doc.text(line, M + pad, y)
-    y += 12
+    doc.text(line, M + pad, ty)
+    ty += 12
   }
-  y += 10
+  y = top + boxH + 10
 }
 
 // ——— Content data ———
@@ -636,8 +642,8 @@ const MODULES = [
     who: 'Managers · Owners · Cashiers with customer access',
     purpose:
       'Keep accountability when customers take goods on credit. See overdue, due soon, and upcoming notes — collect payment or reset due dates without relying on memory.',
-    desktop: 'customers-desktop.jpg',
-    phone: 'customers-phone.jpg',
+    desktop: 'credit-desktop.jpg',
+    phone: 'credit-phone.jpg',
     words: [
       ['Overdue', 'Past the due date and still unpaid.'],
       ['Due soon', 'Coming due in the next few days.'],
@@ -833,20 +839,22 @@ const tocPreview = [
   ['', 'Train a cashier · FAQ · Reviews · Checklist'],
 ]
 for (const [left, right] of tocPreview) {
-  ensure(24)
   if (left) {
+    ensure(34)
+    const top = y
     doc.setFillColor(...C.surface)
-    doc.roundedRect(M, y - 12, maxW, 22, 4, 4, 'F')
+    doc.roundedRect(M, top, maxW, 30, 6, 6, 'F')
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.setTextColor(...C.royalDeep)
-    doc.text(left, M + 10, y)
-    doc.setFont('helvetica', 'normal')
     doc.setFontSize(10.5)
+    doc.setTextColor(...C.royalDeep)
+    doc.text(left, M + 12, top + 12)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(10)
     doc.setTextColor(...C.ink)
-    doc.text(right, M + 78, y)
-    y += 26
+    doc.text(right, M + 12, top + 24)
+    y = top + 38
   } else {
+    ensure(18)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(10)
     doc.setTextColor(...C.soft)
@@ -878,17 +886,19 @@ const rooms = [
   ['Team', 'Who has the keys'],
 ]
 for (const [name, meaning] of rooms) {
-  ensure(24)
+  ensure(36)
+  const top = y
   doc.setFillColor(...C.surface)
-  doc.roundedRect(M, y - 12, maxW, 22, 4, 4, 'F')
+  doc.roundedRect(M, top, maxW, 34, 6, 6, 'F')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.setTextColor(...C.ink)
-  doc.text(name, M + 10, y)
+  doc.text(name, M + 12, top + 14)
   doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
-  doc.text(meaning, M + 130, y)
-  y += 26
+  doc.text(meaning, M + 12, top + 27)
+  y = top + 42
 }
 y += 6
 callout(
@@ -968,28 +978,30 @@ for (let i = 0; i < GLOSSARY.length; i++) {
     labelChip('Dictionary · continued')
     h1('What the words mean')
   }
-  ensure(48)
+  const lines = doc.splitTextToSize(means, maxW)
+  ensure(34 + lines.length * 12)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
   doc.setTextColor(...C.ink)
   doc.text(term, M, y)
+  y += 12
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
   doc.setTextColor(...C.teal)
-  doc.text(where, pageW - M, y, { align: 'right' })
-  y += 13
+  doc.text(where, M, y)
+  y += 12
   doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
-  const lines = doc.splitTextToSize(means, maxW)
   for (const line of lines) {
     ensure(12)
     doc.text(line, M, y)
     y += 12
   }
-  y += 10
+  y += 8
   doc.setDrawColor(...C.line)
   doc.setLineWidth(0.4)
-  doc.line(M, y - 5, pageW - M, y - 5)
+  doc.line(M, y - 4, pageW - M, y - 4)
+  y += 6
 }
 
 // ——— PART C ———
