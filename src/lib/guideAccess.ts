@@ -68,6 +68,8 @@ export const GUIDE_CHAPTER_ACCESS: Record<string, GuideAccessRule> = {
     topics: ['pulse', 'command'],
   },
   customers: { permission: 'customers', module: 'crm', topics: ['customers'] },
+  // Mirrors the Credit nav link in TilsyShell (customers permission + CRM module).
+  credit: { permission: 'customers', module: 'crm', topics: ['credit', 'customers'] },
   team: { permission: 'team', module: 'employees', topics: ['team'] },
   expenses: {
     permission: 'expenses',
@@ -111,6 +113,8 @@ export const GLOSSARY_TOPICS: Record<string, string[]> = {
   'Queued / offline': ['sell', 'daily'],
   Loyalty: ['customers', 'sell'],
   'Credit sale': ['customers', 'sell'],
+  'Credit inbox': ['credit'],
+  'Due date': ['credit', 'sell'],
   Purchasing: ['purchasing'],
   'Purchase order / PO': ['purchasing'],
   Supplier: ['suppliers', 'purchasing'],

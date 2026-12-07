@@ -657,6 +657,65 @@ const GUIDE_CHAPTERS_UNORDERED: GuideChapter[] = [
     ],
   },
   {
+    id: 'credit',
+    title: 'Credit (follow-up inbox)',
+    who: 'Managers · Owners · Cashiers with customer access',
+    purpose:
+      'Keep accountability when customers take goods on credit. See overdue, due soon, and upcoming notes, then collect payment or reset due dates without relying on memory.',
+    voice:
+      'Credit is goods that leave the shop before the money arrives. On Sell, choose Credit, pick or create the customer, and set a due date. The Credit inbox then becomes your follow-up list: start with Overdue, then Due soon. When the customer pays, tap Collect. Payments apply to the oldest open notes first. If a customer needs more time, edit the due date and leave a note. Check Credit every morning with Command, because overdue credit is money still outside the drawer.',
+    screens: {
+      desktop: '/docs/guide-screens/credit-desktop.png',
+      phone: '/docs/guide-screens/credit-phone.png',
+    },
+    wordsOnScreen: [
+      {
+        word: 'Overdue',
+        means: 'Past the due date and still unpaid.',
+      },
+      {
+        word: 'Due soon',
+        means: 'Coming due in the next few days.',
+      },
+      {
+        word: 'Upcoming',
+        means: 'Open credit with a later due date.',
+      },
+      {
+        word: 'Collect',
+        means: 'Record a payment against the oldest open notes first.',
+      },
+      {
+        word: 'Due date',
+        means: 'When follow-up is expected after the credit sale.',
+      },
+    ],
+    clicks: [
+      'On Sell: choose Credit → pick or create the customer → set the due date → Complete.',
+      'Sidebar → Credit to open the follow-up inbox.',
+      'Start with Overdue cards, then Due soon.',
+      'Tap Collect → enter the amount → confirm.',
+      'If needed: edit the due date and leave a note for the next follow-up.',
+    ],
+    parts: [
+      {
+        name: 'Overdue + due soon',
+        meaning: 'What to chase today.',
+      },
+      {
+        name: 'Upcoming + history',
+        meaning: 'Later notes and past payments.',
+      },
+    ],
+    runningExample:
+      'A customer takes goods on credit, due in 7 days. The note appears in Credit, and you collect when they return.',
+    theftSignals: [
+      'Credit sales without a real customer phone',
+      'Repeatedly pushing due dates without collecting',
+    ],
+    tip: 'Do not raise credit limits while overdue notes are climbing.',
+  },
+  {
     id: 'team',
     title: 'Team',
     who: 'Owners · Admins',
@@ -874,6 +933,7 @@ const GUIDE_READING_ORDER = [
   'command',
   'pulse',
   'customers',
+  'credit',
   'expenses',
   'team',
   'audit',

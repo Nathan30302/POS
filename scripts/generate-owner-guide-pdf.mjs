@@ -50,6 +50,25 @@ function rebuildHdScreens() {
 rebuildHdScreens()
 
 const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
+
+/**
+ * Standard PDF fonts (Helvetica) only encode WinAnsi characters. Map the few
+ * typographic symbols we use to safe equivalents so no glyph falls back to
+ * garbage characters or letter-spaced text.
+ */
+const SAFE_REPLACEMENTS = [
+  [/→/g, '›'],
+  [/[‑−]/g, '-'],
+]
+const toSafe = (value) =>
+  typeof value === 'string'
+    ? SAFE_REPLACEMENTS.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), value)
+    : value
+const rawText = doc.text.bind(doc)
+doc.text = (value, ...rest) =>
+  rawText(Array.isArray(value) ? value.map(toSafe) : toSafe(value), ...rest)
+const rawSplit = doc.splitTextToSize.bind(doc)
+doc.splitTextToSize = (value, ...rest) => rawSplit(toSafe(value), ...rest)
 const pageW = doc.internal.pageSize.getWidth()
 const pageH = doc.internal.pageSize.getHeight()
 const M = 52
@@ -282,7 +301,8 @@ function numbered(n, text) {
 function callout(text, tone = 'teal') {
   const pad = 12
   const lines = doc.splitTextToSize(text, maxW - pad * 2)
-  const boxH = lines.length * 13 + pad * 2
+  // Optical balance: equal space above the first line and below the last.
+  const boxH = lines.length * 13 + 16
   ensure(boxH + 10)
   const top = y
   if (tone === 'amber') {
@@ -302,7 +322,7 @@ function callout(text, tone = 'teal') {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...C.ink)
-  let ty = top + pad + 2
+  let ty = top + 16
   for (const line of lines) {
     doc.text(line, M + pad, ty)
     ty += 13
@@ -314,9 +334,10 @@ function labelChip(text) {
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(8)
   doc.setTextColor(...C.teal)
-  ensure(14)
+  ensure(24)
   doc.text(text.toUpperCase(), M, y)
-  y += 14
+  // Leave room so the 21pt heading below never touches the eyebrow label.
+  y += 24
 }
 
 /** Framed screenshot — desktop full width */
@@ -345,36 +366,6 @@ function shotDesktop(file, caption) {
   doc.setFontSize(8)
   doc.setTextColor(...C.soft)
   doc.text(caption || 'Laptop · real Tilsy screen', M + framePad, y + framePad + imgH + 14)
-  y += frameH + 14
-}
-
-/** Framed phone screenshot — centered */
-function shotPhone(file, caption) {
-  const url = imgUrl(file)
-  if (!url) {
-    body(`[Missing: ${file}]`)
-    return
-  }
-  const props = doc.getImageProperties(url)
-  const phoneW = 200
-  const phoneH = Math.min(340, phoneW * (props.height / props.width))
-  const framePad = 10
-  const frameW = phoneW + framePad * 2
-  const frameH = phoneH + framePad * 2 + 20
-  ensure(frameH + 8)
-  if (y + frameH > CONTENT_BOTTOM) newPage()
-  const x = M + (maxW - frameW) / 2
-  doc.setFillColor(...C.surface)
-  doc.setDrawColor(...C.line)
-  doc.setLineWidth(0.8)
-  doc.roundedRect(x, y, frameW, frameH, 10, 10, 'FD')
-  doc.addImage(url, 'JPEG', x + framePad, y + framePad, phoneW, phoneH, undefined, 'FAST')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8)
-  doc.setTextColor(...C.soft)
-  doc.text(caption || 'Phone · real Tilsy screen', pageW / 2, y + framePad + phoneH + 14, {
-    align: 'center',
-  })
   y += frameH + 14
 }
 
@@ -411,29 +402,65 @@ function partDivider(partCode, title, subtitle) {
   markToc(`${partCode} — ${title}`, 0)
 }
 
-function wordRow(term, means) {
+/** Draw one word/meaning box at (x, top) with width w. Returns the box bottom. */
+function wordBox(term, means, x, w, top) {
   const pad = 10
-  const lines = doc.splitTextToSize(means, maxW - pad * 2)
+  const lines = doc.splitTextToSize(means, w - pad * 2)
   const boxH = 18 + lines.length * 12 + pad
-  ensure(boxH + 10)
-  const top = y
   doc.setFillColor(...C.surface)
   doc.setDrawColor(...C.line)
   doc.setLineWidth(0.5)
-  doc.roundedRect(M, top, maxW, boxH, 6, 6, 'FD')
+  doc.roundedRect(x, top, w, boxH, 6, 6, 'FD')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.setTextColor(...C.ink)
-  doc.text(term, M + pad, top + 14)
+  doc.text(term, x + pad, top + 14)
   let ty = top + 28
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...C.soft)
   for (const line of lines) {
-    doc.text(line, M + pad, ty)
+    doc.text(line, x + pad, ty)
     ty += 12
   }
-  y = top + boxH + 10
+  return top + boxH
+}
+
+/**
+ * Phone screenshot on the left, "Words on this screen" on the right.
+ * Keeps the whole reference on one page instead of spilling onto a near-empty one.
+ */
+function phoneAndWords(mod) {
+  const url = imgUrl(mod.phone)
+  const phoneW = 172
+  const framePad = 10
+  const props = url ? doc.getImageProperties(url) : null
+  const phoneH = props ? Math.min(360, phoneW * (props.height / props.width)) : 320
+  const frameW = phoneW + framePad * 2
+  const frameH = phoneH + framePad * 2 + 20
+  ensure(frameH + 20)
+  const top = y
+  doc.setFillColor(...C.surface)
+  doc.setDrawColor(...C.line)
+  doc.setLineWidth(0.8)
+  doc.roundedRect(M, top, frameW, frameH, 10, 10, 'FD')
+  if (url) doc.addImage(url, 'JPEG', M + framePad, top + framePad, phoneW, phoneH, undefined, 'FAST')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(...C.soft)
+  doc.text(`Phone · ${mod.title}`, M + frameW / 2, top + framePad + phoneH + 14, { align: 'center' })
+
+  const colX = M + frameW + 22
+  const colW = pageW - M - colX
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(10.5)
+  doc.setTextColor(...C.royalDeep)
+  doc.text('Words on this screen', colX, top + 10)
+  let wy = top + 22
+  for (const [word, meaning] of mod.words) {
+    wy = wordBox(word, meaning, colX, colW, wy) + 8
+  }
+  y = Math.max(top + frameH, wy) + 14
 }
 
 // ——— Content data ———
@@ -789,8 +816,8 @@ doc.text(`Illustrated edition  ·  ${new Date().toISOString().slice(0, 10)}`, M 
 doc.text('Also in-app:  /guide   or   Settings → How to use', M + 8, pageH - 50)
 
 // —— How to read ——
-setRunning('Front matter', 'How to read')
 newPage()
+setRunning('Front matter', 'How to read')
 markToc('How to read this guide', 1)
 labelChip('Welcome')
 h1('How to read this guide')
@@ -819,48 +846,58 @@ callout(
 // Better: record tocEntries as we go, then add TOC as page 3 by building content first into a temp... 
 // Practical approach: put Contents after how-to-read with section names only; page numbers in running headers.
 
-setRunning('Front matter', 'Contents')
 newPage()
+setRunning('Front matter', 'Contents')
 markToc('Contents', 1)
 labelChip('Contents')
 h1('Contents')
-const tocPreview = [
-  ['Part A', 'Big idea & your day — start here'],
-  ['', 'A1 The big idea'],
-  ['', 'A2 Your day — start to finish'],
-  ['', 'A3 Morning, midday, evening'],
-  ['Part B', 'Word meanings'],
-  ['Part C', 'Screens in learning order'],
-  ['', 'Sell · Inventory · Ledger · Command'],
-  ['', 'Pulse · Customers · Credit · Expenses'],
-  ['', 'Team · Audit · Settings'],
-  ['Part D', 'Accounts, security, training, FAQ'],
-  ['', 'Signup & approval · Shop types · Security'],
-  ['', 'Train a cashier · FAQ · Reviews · Checklist'],
+const tocGroups = [
+  {
+    part: 'Part A',
+    title: 'Big idea & your day — start here',
+    items: ['A1  The big idea', 'A2  Your day — start to finish', 'A3  Morning, midday, evening'],
+  },
+  {
+    part: 'Part B',
+    title: 'Word meanings',
+    items: ['Dictionary — every label you see on screen'],
+  },
+  {
+    part: 'Part C',
+    title: 'Screens in learning order',
+    items: [
+      'Sell · Inventory · Ledger · Command',
+      'Pulse · Customers · Credit · Expenses',
+      'Team · Audit · Settings',
+    ],
+  },
+  {
+    part: 'Part D',
+    title: 'Accounts, security, training, FAQ',
+    items: ['Signup & approval · Shop types · Security', 'Train a cashier · FAQ · Reviews · Checklist'],
+  },
 ]
-for (const [left, right] of tocPreview) {
-  if (left) {
-    ensure(34)
-    const top = y
-    doc.setFillColor(...C.surface)
-    doc.roundedRect(M, top, maxW, 30, 6, 6, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(10.5)
-    doc.setTextColor(...C.royalDeep)
-    doc.text(left, M + 12, top + 12)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(10)
-    doc.setTextColor(...C.ink)
-    doc.text(right, M + 12, top + 24)
-    y = top + 38
-  } else {
-    ensure(18)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(10)
-    doc.setTextColor(...C.soft)
-    doc.text(`•  ${right}`, M + 18, y)
-    y += 18
-  }
+const TOC_COL = M + 96
+for (const group of tocGroups) {
+  // Header row at top+18, one line per item at 15pt spacing, all inside the box.
+  const boxH = 36 + (group.items.length - 1) * 15 + 16
+  ensure(boxH + 10)
+  const top = y
+  doc.setFillColor(...C.surface)
+  doc.roundedRect(M, top, maxW, boxH, 6, 6, 'F')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(10.5)
+  doc.setTextColor(...C.royalDeep)
+  doc.text(group.part, M + 12, top + 18)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(10)
+  doc.setTextColor(...C.ink)
+  doc.text(group.title, TOC_COL, top + 18)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9.5)
+  doc.setTextColor(...C.soft)
+  group.items.forEach((item, i) => doc.text(`•  ${item}`, TOC_COL, top + 36 + i * 15))
+  y = top + boxH + 8
 }
 y += 6
 callout('Tip: use PDF search (Ctrl/Cmd + F) for words like “Open shift”, “Void”, or “Credit”.', 'blue')
@@ -972,12 +1009,6 @@ body('Plain English for the labels on Sell, Command, Ledger, and the rest.')
 
 for (let i = 0; i < GLOSSARY.length; i++) {
   const [term, means, where] = GLOSSARY[i]
-  if (i > 0 && i % 9 === 0) {
-    newPage()
-    setRunning('Part B', 'Dictionary')
-    labelChip('Dictionary · continued')
-    h1('What the words mean')
-  }
   const lines = doc.splitTextToSize(means, maxW)
   ensure(34 + lines.length * 12)
   doc.setFont('helvetica', 'bold')
@@ -997,11 +1028,11 @@ for (let i = 0; i < GLOSSARY.length; i++) {
     doc.text(line, M, y)
     y += 12
   }
-  y += 8
+  // Divider sits in the gap between entries: 6pt below the last text line, 8pt above the next term.
   doc.setDrawColor(...C.line)
   doc.setLineWidth(0.4)
-  doc.line(M, y - 4, pageW - M, y - 4)
-  y += 6
+  doc.line(M, y - 6, pageW - M, y - 6)
+  y += 8
 }
 
 // ——— PART C ———
@@ -1058,12 +1089,8 @@ for (const mod of ORDERED_MODULES) {
   newPage()
   setRunning('Part C', mod.title)
   labelChip(mod.title)
-  h2('Phone screen')
-  shotPhone(mod.phone, `Phone · ${mod.title}`)
-  h2('Words on this screen')
-  for (const [w, m] of mod.words) {
-    wordRow(w, m)
-  }
+  h2('Phone screen and what the words mean')
+  phoneAndWords(mod)
 
   // Clicks
   newPage()

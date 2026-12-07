@@ -215,6 +215,16 @@ export const GUIDE_GLOSSARY: GlossaryTerm[] = [
     where: 'Sell · payment tiles',
   },
   {
+    term: 'Credit inbox',
+    means: 'Follow-up list of overdue, due soon, and upcoming credit notes.',
+    where: 'Sidebar · Credit',
+  },
+  {
+    term: 'Due date',
+    means: 'When the customer should pay the credit sale. Default is often +7 days.',
+    where: 'Sell · Credit',
+  },
+  {
     term: 'Settings',
     means:
       'Shop name on receipts, MoMo numbers, theme, branches, and a link back to this guide.',
